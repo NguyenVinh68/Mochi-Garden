@@ -47,7 +47,12 @@ from products import DEFAULT_PRODUCTS, RARITIES, RARITY_ORDER
 
 
 BASE_DIR = Path(__file__).resolve().parent
-INSTANCE_DIR = Path(os.environ.get("VIETCOIN_INSTANCE_DIR", BASE_DIR / "instance"))
+DEFAULT_INSTANCE_DIR = (
+    Path("/tmp/mochi-garden")
+    if os.environ.get("VERCEL") == "1"
+    else BASE_DIR / "instance"
+)
+INSTANCE_DIR = Path(os.environ.get("VIETCOIN_INSTANCE_DIR", DEFAULT_INSTANCE_DIR))
 DATABASE_PATH = Path(os.environ.get("VIETCOIN_DATABASE", INSTANCE_DIR / "ledger.sqlite3"))
 MAX_WALLETS_PER_USER = 8
 BOX_PRICE = sats_to_text(BOX_PRICE_SATS)
