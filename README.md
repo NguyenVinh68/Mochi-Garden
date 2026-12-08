@@ -23,7 +23,7 @@ Dừng ứng dụng bằng Ctrl+C trong cửa sổ đang chạy. Mặc định m
 
 ## Bản demo trên Vercel
 
-Ứng dụng chạy như Flask Function qua `main.py`. Cần đặt các biến môi trường bí mật `MOCHI_ADMIN_PASSWORD` và `SECRET_KEY`, cùng `VIETCOIN_INSTANCE_DIR=/tmp/mochi-garden` và `VIETCOIN_COOKIE_SECURE=1`. Không đưa các giá trị bí mật vào Git.
+Ứng dụng chạy như Flask Function qua `main.py`. Bản công khai: https://mochi-garden-vinh.vercel.app/. Các biến `MOCHI_ADMIN_PASSWORD` và `SECRET_KEY` được giữ riêng trong cấu hình Vercel, cùng `VIETCOIN_INSTANCE_DIR=/tmp/mochi-garden` và `VIETCOIN_COOKIE_SECURE=1`; không đưa giá trị bí mật vào Git.
 
 Bản demo Vercel dùng SQLite trong thư mục tạm của Function. Dữ liệu tài khoản, sưu tập, trao đổi và số dư có thể bị làm mới khi Function khởi động lại hoặc chạy trên một máy khác. Đây là cấu hình trình diễn; cần chuyển sang cơ sở dữ liệu dùng chung trước khi dùng ổn định cho nhiều người.
 
