@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Mochi Garden · Khu quản trị</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin-refresh.css', v='figure-200-v3') }}">
+</head>
+<body data-admin-view="{{ initial_view }}">
+  <div class="admin-shell">
+    <aside class="admin-rail">
+      <a class="admin-brand" href="/admin"><span class="brand-flower">✿</span><span>MOCHI<br>GARDEN</span></a>
+      <p class="admin-nav-label">QUẢN LÝ KHU VƯỜN</p>
+      <nav class="admin-nav" aria-label="Điều hướng quản trị">
+        <button class="admin-nav-link is-active" data-admin-view="products"><span>🎁</span><span>Sản phẩm</span><b id="navProductCount">200</b></button>
+        <button class="admin-nav-link" data-admin-view="chain"><span>🧵</span><span>Sổ chuỗi khối</span></button>
+        <button class="admin-nav-link" data-admin-view="accounts"><span>🐣</span><span>Tài khoản</span></button>
+      </nav>
+      <div class="admin-rail-bottom">
+        <span class="admin-role-pill">● ADMIN MODE</span>
+        <a href="/" class="admin-back-link">↗ Vào ứng dụng</a>
+        <button id="adminLogout" class="admin-logout" type="button">Đăng xuất <span>↗</span></button>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="admin-crumb">MOCHI GARDEN <span>/</span> <strong id="adminBreadcrumb">SẢN PHẨM</strong></div>
+        <div class="admin-top-right"><span class="admin-live"><i></i> CỬA HÀNG ĐANG MỞ</span><span id="adminName" class="admin-name">Quản trị viên</span><span class="admin-avatar">✿</span></div>
+      </header>
+
+      <section class="admin-view is-visible" data-admin-panel="products">
+        <div class="admin-page-heading">
+          <div><p class="admin-kicker">TRUNG TÂM DANH MỤC · COLLECTION 01</p><h1>Những bạn nhỏ<br><em>của khu vườn.</em></h1></div>
+          <div class="admin-heading-note"><span>🌱</span><p>Quản lý mọi món đồ có thể xuất hiện trong blindbox. Tỉ lệ mở hộp được chia theo độ hiếm.</p></div>
+        </div>
+        <div class="admin-metric-row">
+          <article class="admin-metric metric-pink"><span>TỔNG SẢN PHẨM</span><strong id="productTotal">—</strong><small>mẫu đồ chơi</small><b>✿</b></article>
+          <article class="admin-metric metric-mint"><span>ĐANG HIỂN THỊ</span><strong id="productActive">—</strong><small>trong cửa hàng</small><b>🌿</b></article>
+          <article class="admin-metric metric-yellow"><span>ĐÃ ĐƯỢC MỞ</span><strong id="productOwned">—</strong><small>vật phẩm đã sưu tầm</small><b>🎀</b></article>
+          <article class="admin-metric metric-lilac"><span>GIÁ HỘP</span><strong>1</strong><small>VCO / hộp</small><b>🪙</b></article>
+        </div>
+        <div class="rarity-board">
+          <div class="rarity-board-title"><span>✨</span><div><strong>Tỉ lệ trong mỗi lần mở</strong><small>Phân bố theo độ hiếm của vật phẩm đang bật</small></div></div>
+          <div id="rarityChips" class="rarity-chips"></div>
+        </div>
+        <div class="admin-list-heading">
+          <div><p class="admin-kicker">MỌI MẪU ĐỒ CHƠI</p><h2>Danh mục sản phẩm <span id="catalogCount" class="count-pill">200</span></h2></div>
+          <button id="addProductButton" class="admin-button primary" type="button">＋ THÊM SẢN PHẨM</button>
+        </div>
+        <div class="catalog-tools">
+          <label class="admin-search"><span>⌕</span><input id="productSearch" type="search" placeholder="Tìm tên bạn nhỏ, trang phục..."></label>
+          <select id="rarityFilter" aria-label="Lọc theo độ hiếm"><option value="">Mọi độ hiếm</option></select>
+          <select id="statusFilter" aria-label="Lọc trạng thái"><option value="">Đang bật và đã ẩn</option><option value="1">Đang hiển thị</option><option value="0">Đã ẩn</option></select>
+          <span id="catalogShown" class="catalog-shown"></span>
+        </div>
+        <div id="productGrid" class="admin-product-grid"></div>
+        <nav class="admin-pagination" aria-label="Trang danh mục sản phẩm">
+          <button id="productPagePrevious" class="admin-page-button" type="button" disabled>← TRƯỚC</button>
+          <span id="productPageSummary">TRANG 1 / 1</span>
+          <button id="productPageNext" class="admin-page-button" type="button">TIẾP →</button>
+        </nav>
+        <div class="admin-bottom-note">MỌI THAY ĐỔI TẠI ĐÂY SẼ ĐƯỢC DÙNG TRONG CỬA HÀNG NGAY LẬP TỨC.</div>
+      </section>
+
+      <section class="admin-view" data-admin-panel="chain" hidden>
+        <div class="admin-page-heading chain-heading">
+          <div><p class="admin-kicker">ADVANCED VIEW · JSON / SHA-256</p><h1>Sổ ghi<br><em>của khu vườn.</em></h1></div>
+          <div class="admin-heading-note"><span>🧵</span><p>JSON được nhóm theo phần và tô màu cú pháp. Mở một mục để xem chi tiết mà không phải dò qua một khối chữ dài.</p></div>
+        </div>
+        <div class="chain-metrics">
+          <div><span>KHỐI</span><b id="chainBlocks">—</b></div>
+          <div><span>GIAO DỊCH</span><b id="chainTransactions">—</b></div>
+          <div><span>ĐÃ PHÁT HÀNH</span><b id="chainIssued">—</b></div>
+          <div><span>GIỚI HẠN</span><b>21M VCO</b></div>
+          <button id="validateLedger" class="admin-button soft" type="button">✓ KIỂM TRA LIÊN KẾT</button>
+        </div>
+        <div id="ledgerHealth" class="ledger-health"><span>⏳</span> Đang đọc sổ chuỗi khối...</div>
+        <div class="json-toolbar">
+          <div><b>JSON Explorer</b><span>Định dạng dễ đọc · dữ liệu gốc</span></div>
+          <div><button id="copyJson" class="admin-button soft" type="button">SAO CHÉP JSON</button><button id="downloadJson" class="admin-button soft" type="button">TẢI .JSON ↘</button></div>
+        </div>
+        <div id="jsonSections" class="json-sections"></div>
+      </section>
+
+      <section class="admin-view" data-admin-panel="accounts" hidden>
+        <div class="admin-page-heading">
+          <div><p class="admin-kicker">COMMUNITY CARE · ACCOUNTS</p><h1>Những người<br><em>ghé khu vườn.</em></h1></div>
+          <div class="admin-heading-note"><span>🐥</span><p>Xem nhanh tài khoản, số ví và vật phẩm đã sưu tầm. Mật khẩu không xuất hiện trong danh sách.</p></div>
+        </div>
+        <div class="admin-list-heading"><div><p class="admin-kicker">HỒ SƠ</p><h2>Tài khoản người chơi</h2></div><span id="accountCount" class="count-pill">—</span></div>
+        <div id="accountList" class="account-table"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="productDialog" class="admin-dialog">
+    <form id="productForm">
+      <button id="closeProductDialog" class="dialog-close" type="button" aria-label="Đóng">×</button>
+      <p class="admin-kicker">CATALOGUE EDITOR</p><h2 id="productDialogTitle">Thêm bạn nhỏ mới</h2>
+      <input type="hidden" id="productId">
+      <label for="productName">TÊN SẢN PHẨM</label><input id="productName" maxlength="80" required>
+      <label for="productSeries">BỘ SƯU TẬP</label><input id="productSeries" maxlength="60" value="Khu vườn Mochi" required>
+      <div class="form-two-col"><div><label for="productRarity">ĐỘ HIẾM RIÊNG CỦA MẪU</label><select id="productRarity"></select></div><div><label for="productDropWeight">TRỌNG SỐ MỞ HỘP</label><input id="productDropWeight" type="number" min="1" max="1000000" step="1" value="50" required></div></div>
+      <small class="admin-field-note">Mẫu đang bật có tỉ lệ riêng bằng trọng số của mẫu chia cho tổng trọng số toàn cửa hàng.</small>
+      <label for="productDescription">MÔ TẢ</label><textarea id="productDescription" maxlength="240" rows="3"></textarea>
+      <label class="checkbox-label"><input id="productActive" type="checkbox" checked> Hiển thị trong cửa hàng</label>
+      <button class="admin-button primary full" type="submit">LƯU SẢN PHẨM <span>✿</span></button>
+      <div id="productFormError" class="admin-error"></div>
+    </form>
+  </dialog>
+  <div id="adminToast" class="admin-toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='admin.js', v='figure-200-v3') }}" defer></script>
+</body>
+</html>

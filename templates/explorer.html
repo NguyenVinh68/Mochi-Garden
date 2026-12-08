@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="theme-color" content="#fff9f1">
+  <title>Sổ chuỗi khối · Mochi Garden</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='garden-extra.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='refresh.css') }}">
+</head>
+<body>
+  <header class="explorer-header"><a class="site-brand" href="/"><span class="flower-logo">✿</span><span>MOCHI <b>GARDEN</b></span></a><a class="button button-soft" href="/">← QUAY LẠI KHU VƯỜN</a></header>
+  <main class="explorer-main">
+    <div class="page-title-row"><div><span class="eyebrow">SỔ KHỐI · BẢN TÓM TẮT DỄ ĐỌC</span><h1>Dấu chân khu vườn <i>🧵</i></h1><p>Mỗi thẻ là một mã khối. Mở thẻ để xem các hoạt động đã ghi nhận.</p></div><div class="explorer-actions"><button id="explorerRefresh" class="button button-soft">↻ LÀM MỚI</button></div></div>
+    <div id="explorerSummary" class="explorer-summary"><div><small>SỐ KHỐI</small><b>Đang đọc sổ…</b></div></div>
+    <div id="explorerHealth" class="explorer-health">Đang kiểm tra liên kết giữa các khối…</div>
+    <div class="block-list-heading"><span class="eyebrow">MÃ KHỐI THEO THỨ TỰ</span><small>Sao chép riêng mã cần tra cứu</small></div>
+    <div id="explorerGroups" class="explorer-block-list"></div>
+  </main>
+  <div id="toast" class="garden-toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='explorer.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Thiết lập quản trị · Mochi Garden</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin-refresh.css') }}">
+</head>
+<body class="admin-login-body">
+  <main class="admin-login-card">
+    <a class="admin-brand" href="/">🌷 <span>MOCHI GARDEN</span></a>
+    <div class="admin-lock">✿</div>
+    <p class="admin-kicker">FIRST GARDENER · ONE-TIME SETUP</p>
+    <h1>Chọn người<br>trông khu vườn.</h1>
+    <p class="admin-muted">Tạo tài khoản quản trị đầu tiên. Sau khi thiết lập, trang này sẽ tự khóa.</p>
+    <form id="adminSetupForm">
+      <label for="adminUsername">TÊN QUẢN TRỊ · 3–24 KÝ TỰ</label>
+      <input id="adminUsername" name="username" minlength="3" maxlength="24" autocomplete="username" required>
+      <label for="adminPassword">MẬT KHẨU · ÍT NHẤT 10 KÝ TỰ</label>
+      <input id="adminPassword" name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required>
+      <button class="admin-button primary full" type="submit">TẠO TÀI KHOẢN QUẢN TRỊ <span>↗</span></button>
+    </form>
+    <div id="adminLoginMessage" class="admin-error" role="status"></div>
+    <p class="admin-login-foot">DÙNG MẬT KHẨU RIÊNG VÀ CẤT NÓ AN TOÀN.</p>
+  </main>
+  <script src="{{ url_for('static', filename='admin.js') }}" defer></script>
+</body>
+</html>

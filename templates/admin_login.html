@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Đăng nhập quản trị · VietCoin Garden</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin-refresh.css') }}">
+</head>
+<body class="admin-login-body">
+  <main class="admin-login-card">
+    <a class="admin-brand" href="/">🌷 <span>MOCHI GARDEN</span></a>
+    <div class="admin-lock">⌑</div>
+    <p class="admin-kicker">BACK OFFICE · STAFF ONLY</p>
+    <h1>Phòng chăm<br>vườn đồ chơi.</h1>
+    <p class="admin-muted">Đăng nhập bằng tài khoản quản trị được tạo trên máy chủ.</p>
+    <form id="adminLoginForm">
+      <label for="adminUsername">TÊN QUẢN TRỊ</label>
+      <input id="adminUsername" name="username" autocomplete="username" required>
+      <label for="adminPassword">MẬT KHẨU</label>
+      <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+      <button class="admin-button primary full" type="submit">VÀO KHU QUẢN TRỊ <span>↗</span></button>
+    </form>
+    <div id="adminLoginMessage" class="admin-error" role="status"></div>
+    <p class="admin-login-foot"><a href="/admin/setup">Thiết lập quản trị viên đầu tiên</a></p>
+  </main>
+  <script src="{{ url_for('static', filename='admin.js') }}" defer></script>
+</body>
+</html>

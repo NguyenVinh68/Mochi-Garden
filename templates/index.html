@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="theme-color" content="#fff9f1">
+  <title>Mochi Garden · Vườn blindbox</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='garden-extra.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='refresh.css', v='product-frame-v2') }}">
+</head>
+<body>
+  <div id="authView" class="auth-view">
+    <section class="auth-art">
+      <div class="auth-brand"><span class="flower-logo">✿</span><span>MOCHI <b>GARDEN</b></span></div>
+      <span class="art-note note-one">♥ TINY FRIENDS</span>
+      <span class="art-note note-two">SERIES 01 / 200</span>
+      <div class="mascot-stage" aria-hidden="true">
+        <div class="cloud cloud-one">☁</div><div class="cloud cloud-two">☁</div>
+        <span class="spark spark-one">✦</span><span class="spark spark-two">✧</span><span class="spark spark-three">✦</span>
+        <div class="garden-pot"><i></i><i></i><i></i><b>🐱</b></div>
+        <div class="plant plant-left">🌼</div><div class="plant plant-right">🍄</div>
+        <div class="round-platform"></div>
+      </div>
+      <div class="auth-art-copy"><span class="sticker">OPEN A LITTLE JOY</span><h1>Collect<br>tiny <em>joys.</em></h1><p>Một khu vườn blindbox nho nhỏ. Mỗi chiếc hộp giấu một người bạn, và bạn quyết định đổi họ với ai.</p></div>
+      <div class="auth-art-footer"><span>100 BẠN NHỎ ĐANG CHỜ</span><span>VCO · VƯỜN MÔ PHỎNG</span></div>
+    </section>
+    <section class="auth-side">
+      <div class="auth-side-top"><span class="auth-mobile-logo">✿ MOCHI GARDEN</span><span class="status-pill"><i></i> THE GARDEN IS OPEN</span></div>
+      <div class="auth-card">
+        <span class="tiny-label">CHÀO MỪNG BẠN ĐẾN VỚI KHU VƯỜN</span>
+        <h2 id="authTitle">Mở cổng<br>vào khu vườn.</h2>
+        <p id="authSubline">Đăng nhập để xem những người bạn đang chờ trong hộp.</p>
+        <div class="auth-tabs" role="tablist" aria-label="Hình thức tài khoản">
+          <button type="button" class="auth-tab is-selected" data-auth-mode="login" role="tab" aria-selected="true">Đăng nhập</button>
+          <button type="button" class="auth-tab" data-auth-mode="register" role="tab" aria-selected="false">Tạo tài khoản</button>
+        </div>
+        <form id="loginForm" class="auth-form">
+          <label for="loginUsername">TÊN CỦA BẠN</label><input id="loginUsername" name="username" autocomplete="username" required placeholder="tên đăng nhập">
+          <label for="loginPassword">MẬT KHẨU</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="mật khẩu của bạn">
+          <button class="button button-plum wide" type="submit">VÀO VƯỜN <span>✿</span></button>
+        </form>
+        <form id="registerForm" class="auth-form" hidden>
+          <label for="registerUsername">CHỌN TÊN DỄ THƯƠNG</label><input id="registerUsername" name="username" minlength="3" maxlength="24" autocomplete="username" required placeholder="tên đăng nhập">
+          <label for="registerPassword">MẬT KHẨU · TỪ 10 KÝ TỰ</label><input id="registerPassword" name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required placeholder="tạo mật khẩu">
+          <p class="form-tip">Ví đầu tiên có 5 VCO, đủ để bạn tự mua 5 hộp.</p>
+          <button class="button button-plum wide" type="submit">TRỒNG KHU VƯỜN <span>🌱</span></button>
+        </form>
+        <div id="authMessage" class="auth-message" aria-live="polite"></div>
+        <div class="auth-legal">TÀI KHOẢN CHỈ LƯU TRÊN MÁY NÀY <span>♡</span></div>
+      </div>
+      <div class="auth-bottom-note">VCO là coin mô phỏng · không phải tài sản thật</div>
+    </section>
+  </div>
+
+  <div id="workspace" class="workspace" hidden>
+    <header class="site-header">
+      <a class="site-brand" href="/" aria-label="Mochi Garden home"><span class="flower-logo">✿</span><span>MOCHI <b>GARDEN</b></span></a>
+      <nav class="main-nav" aria-label="Khu vườn">
+        <button class="nav-button is-active" data-view="overview"><span>🏡</span> Khu vườn</button>
+        <button class="nav-button" data-view="shop"><span>🎁</span> Cửa hàng <i class="nav-dot"></i></button>
+        <button class="nav-button" data-view="collection"><span>🧺</span> Bộ sưu tập</button>
+        <button class="nav-button" data-view="trades"><span>💌</span> Trao đổi</button>
+        <button class="nav-button" data-view="guide"><span>📖</span> Cẩm nang</button>
+      </nav>
+      <div class="header-account">
+        <span class="coin-pill"><span>✿</span><b id="headerBalance">0.00000000</b><small>VCO</small></span>
+        <button id="themeButton" class="theme-button" type="button" aria-label="Đổi giao diện">☼</button>
+        <a id="adminPortalLink" class="admin-portal-link" href="/admin/login" hidden>⚙ QUẢN TRỊ</a>
+        <button id="profileButton" class="profile-button" type="button"><i id="userInitial">M</i><span id="userName">Bạn</span><b>⌄</b></button>
+      </div>
+    </header>
+
+    <main class="garden-main">
+      <section class="view-panel is-visible" data-panel="overview">
+        <div class="welcome-row">
+          <div><p class="eyebrow">THỨ HAI VUI VẺ <span id="todayStamp"></span></p><h1>Chào <span id="welcomeName">bạn</span> <i>🌷</i></h1><p class="welcome-sub">Hôm nay khu vườn có thêm vài điều bất ngờ.</p></div>
+          <div class="weather-sticker"><span>🌤️</span><b>VƯỜN ĐANG NỞ HOA</b><small>một ngày dễ thương</small></div>
+        </div>
+        <div class="home-grid">
+          <article class="hero-garden-card">
+            <div class="hero-garden-text"><span class="sticker sticker-yellow">BLINDBOX SERIES 01</span><h2>Một chiếc hộp.<br><em>Một người bạn.</em></h2><p>Mở chiếc hộp kế tiếp và gặp gỡ một người bạn trong Khu vườn Mochi.</p><div class="box-count-line"><span>📦</span><b id="overviewBoxCount">0</b><small>hộp chưa mở</small></div><button id="quickOpenBox" class="button button-plum">MỞ HỘP CỦA MÌNH <span>✦</span></button></div>
+            <div class="hero-garden-art" aria-hidden="true"><span class="hero-star star-a">✦</span><span class="hero-star star-b">✧</span><div class="hero-box"><span>✿</span><b>MOCHI<br>FRIENDS</b><i>01</i></div><div class="hero-mascot">🐰</div><div class="hero-cloud">☁</div><div class="hero-base"></div></div>
+            <span class="hero-serial">MG / 001</span>
+          </article>
+          <article class="panel wallet-card">
+            <div class="panel-heading"><div><span class="tiny-label">TÚI COIN CỦA BẠN</span><h2>Ví nhỏ xinh</h2></div><button id="addWalletButton" class="round-plus" type="button" aria-label="Tạo ví">＋</button></div>
+            <select id="walletSelect" class="wallet-select" aria-label="Chọn ví"></select>
+            <div class="wallet-amount-label">SỐ DƯ KHẢ DỤNG <span>VCO</span></div><div id="walletBalance" class="wallet-big">0.00000000</div><p class="wallet-staked-line">Đang stake <b id="walletStaked">0.00000000</b> VCO</p>
+            <div class="wallet-address-row"><code id="walletAddress">—</code><button id="copyAddressButton" type="button">SAO CHÉP</button></div>
+            <div class="wallet-qr-row"><div id="activeQr" class="qr-box"></div><p><b>Địa chỉ nhận coin</b><small>Gửi cho bạn bè để nhận VCO.</small></p><span class="wallet-flower">♡</span></div>
+            <div class="stake-control-row"><span>Khóa VCO để dành</span><button id="openStakeDialog" type="button">QUẢN LÝ STAKE ↗</button></div>
+          </article>
+          <article class="panel coin-note-card"><span class="coin-note-sticker">COIN NOTES</span><div class="coin-note-icon">🪙</div><h2>Nhỏ như<br>một hạt đường.</h2><p>VCO lấy cảm hứng từ Bitcoin: tối đa 21 triệu coin, chia đến 8 chữ số thập phân.</p><div class="coin-note-bottom"><span>01 VCO</span><b>=</b><span>100M SATOSHI</span></div><a href="#" data-view="guide">TÌM HIỂU CÁCH CHƠI ↗</a></article>
+          <article class="panel collection-preview-card"><div class="panel-heading"><div><span class="tiny-label">NHỮNG GƯƠNG MẶT QUEN</span><h2>Bạn đã gặp</h2></div><button class="text-button" data-view="collection" type="button">XEM TẤT CẢ ↗</button></div><div id="collectionPreview" class="mini-collection"></div><div class="collection-foot"><span id="collectionCount">0 người bạn</span><span>mỗi bạn là duy nhất ♡</span></div></article>
+          <article class="panel rarity-card"><div class="rarity-sun">✿</div><span class="tiny-label">MAY MẮN CÓ THỂ ĐẾN VỚI BẠN</span><h2>Hôm nay mở<br>trúng ai nhỉ?</h2><div id="rarityPreview" class="rarity-mini-list"></div><button class="text-button" data-view="shop" type="button">XEM 200 BẠN NHỎ ↗</button></article>
+          <article class="panel my-wallets-card"><div class="panel-heading"><div><span class="tiny-label">NHỮNG CHIẾC TÚI CỦA BẠN</span><h2>Ví đang sở hữu</h2></div><span id="walletCountLabel" class="wallet-count-label">1 ví</span></div><div id="walletList" class="wallet-list"></div></article>
+        </div>
+        <section class="panel activity-panel"><div class="panel-heading"><div><span class="tiny-label">DẤU CHÂN TRONG VƯỜN</span><h2>Hoạt động gần đây</h2></div><span class="activity-flower">✿</span></div><div id="recentActivity" class="activity-list"></div></section>
+        <footer class="garden-footer"><span>MOCHI GARDEN · GÓC NHỎ SƯU TẦM</span><span>VCO / MÔ PHỎNG HỌC TẬP · KHÔNG CÓ GIÁ THỊ TRƯỜNG</span></footer>
+      </section>
+
+      <section class="view-panel" data-panel="shop" hidden>
+        <div class="page-title-row"><div><span class="eyebrow">CỬA HÀNG · SERIES 01</span><h1>Hộp bí mật <i>🎁</i></h1><p>200 người bạn bé xíu đang trốn trong Khu vườn Mochi.</p></div></div>
+        <div class="shop-feature">
+          <div class="shop-feature-copy"><span class="sticker sticker-yellow">MỞ RA NIỀM VUI NHO NHỎ</span><h2>Chọn một chiếc hộp.<br>Để điều kỳ diệu <em>tự tìm đến.</em></h2><p>Mỗi hộp có một người bạn ngẫu nhiên. Mỗi mẫu có tỉ lệ và độ hiếm riêng.</p><div class="price-tag"><span>GIÁ MỘT HỘP</span><b>1 <small>VCO</small></b></div><div class="owned-box-counter shop-owned-counter"><span>📦</span><div><b id="shopBoxCount">0</b><small>hộp đang chờ bạn mở</small></div></div><div class="shop-actions"><button id="buyBoxButton" class="button button-berry">MUA MỘT HỘP <span>＋</span></button><button id="openBoxButton" class="button button-plum">MỞ HỘP <span>✦</span></button></div></div>
+          <div class="shop-feature-art"><img class="shop-feature-image" src="/static/products/garden-feature.png" alt="Momo mèo bông trong bộ áo len dâu được vẽ riêng cho Khu vườn Mochi"><span class="shop-art-caption">MOCHI<br>GARDEN</span></div>
+        </div>
+        <div class="catalog-heading"><div><span class="eyebrow">LOOKBOOK · 200 MẪU</span><h2>Những bạn nhỏ có thể gặp</h2></div><span id="shopCatalogCount" class="count-bubble">200 MẪU</span></div>
+        <div class="catalog-filter-row"><label class="garden-search"><span>⌕</span><input id="shopSearch" type="search" placeholder="Tìm mèo, thỏ, bánh quy..."></label><select id="shopRarityFilter"><option value="">Mọi độ hiếm</option></select><span id="shopShownCount"></span></div>
+        <div id="shopProductGrid" class="garden-product-grid"></div>
+        <div class="shop-pagination"><button id="shopPrevPage" class="button button-soft" type="button">← TRANG TRƯỚC</button><b id="shopPageLabel">TRANG 1 / 10</b><button id="shopNextPage" class="button button-soft" type="button">TRANG SAU →</button></div>
+      </section>
+
+      <section class="view-panel" data-panel="collection" hidden>
+        <div class="page-title-row"><div><span class="eyebrow">HỘP KỶ NIỆM · YOUR COLLECTION</span><h1>Những người bạn <i>🧺</i></h1><p>Mỗi bạn có số hiệu riêng, mỗi cuộc gặp là một kỷ niệm.</p></div><div id="collectionBigCount" class="collection-counter">00 <span>BẠN</span></div></div>
+        <div class="collection-banner"><span>🌈</span><p><b>Giữ một chiếc · Đổi một chiếc.</b><small>Đăng bạn nhỏ lên bảng trao đổi để tìm người bạn mới.</small></p><button class="text-button" data-view="trades" type="button">ĐẾN BẢNG TRAO ĐỔI ↗</button></div>
+        <div class="collection-toolbar"><div id="collectionRarityChips" class="collection-rarity-summary"></div></div>
+        <div id="collectionGrid" class="collection-grid"></div>
+      </section>
+
+      <section class="view-panel" data-panel="trades" hidden>
+        <div class="page-title-row"><div><span class="eyebrow">BẢNG ĐỔI QUÀ · COMMUNITY MARKET</span><h1>Đổi bạn nhỏ <i>💌</i></h1><p>Trao một người bạn, nhận một người bạn. Không dùng coin giữa hai người.</p></div><div class="trade-stamp">KIND<br>TRADES<br>ONLY ♡</div></div>
+        <div class="trade-note"><span>🫶</span><p><b>Trao đổi tử tế</b><small>Chọn một vật phẩm bạn sở hữu để đổi lấy tin đang mở. Mỗi món sẽ chuyển sang bộ sưu tập của người kia.</small></p></div>
+        <div class="trade-board-heading"><div><span class="eyebrow">ĐANG TÌM BẠN MỚI</span><h2>Tin trao đổi của mọi người</h2></div><button id="refreshTrades" class="button button-soft">LÀM MỚI ♡</button></div>
+        <div id="tradeListingGrid" class="trade-grid"></div>
+        <div class="trade-board-heading my-trades-heading"><div><span class="eyebrow">THEO DÕI BÀI ĐĂNG</span><h2>Tin trao đổi của bạn</h2></div></div>
+        <div id="myTradeListings" class="my-trade-list"></div>
+      </section>
+
+      <section class="view-panel" data-panel="guide" hidden>
+        <div class="page-title-row"><div><span class="eyebrow">CẨM NANG · TỪNG BƯỚC NHỎ</span><h1>Chơi cùng khu vườn <i>📖</i></h1><p>Mọi điều cần biết để mua hộp, sưu tầm và trao đổi vui vẻ.</p></div><span class="guide-mascot">🐣</span></div>
+        <div class="guide-welcome"><div><span class="sticker sticker-yellow">HELLO, GARDENER!</span><h2>Ở đây, niềm vui<br>không cần đào lên.</h2><p>VCO là coin mô phỏng dùng để mua blindbox. Giao dịch và vật phẩm đều lưu trên máy này.</p></div><div class="guide-illustration">🌷🐰🌷</div></div>
+        <div class="guide-steps">
+          <article><span>01</span><i>👛</i><div><h3>Tạo tài khoản và ví</h3><p>Bạn nhận một ví chính với 5 VCO, đủ để tự mua 5 hộp. Có thể tạo thêm ví trong thẻ Ví nhỏ xinh.</p></div></article>
+          <article><span>02</span><i>🪙</i><div><h3>Hiểu VCO và satoshi</h3><p>VCO lấy cảm hứng từ mô hình Bitcoin: giới hạn phát hành 21 triệu coin, mỗi coin chia thành 100 triệu satoshi. Đây là mô phỏng nội bộ, không có giá BTC hoặc giá thị trường.</p></div></article>
+          <article><span>03</span><i>🎁</i><div><h3>Mua blindbox</h3><p>Mỗi hộp có giá 1 VCO. Chọn Cửa hàng, kiểm tra số dư và mua hộp. Hộp được chuyển vào ví đang chọn.</p></div></article>
+          <article><span>04</span><i>✨</i><div><h3>Mở hộp và gặp bạn</h3><p>Mở hộp trừ đúng một hộp khỏi số đang giữ và thêm một món vào bộ sưu tập của bạn. Kết quả xuất hiện ngay trên cửa sổ chúc mừng, kèm mã sưu tầm riêng.</p></div></article>
+          <article><span>05</span><i>🧺</i><div><h3>Lưu vào bộ sưu tập</h3><p>Mỗi món có mã sưu tầm riêng. Bộ sưu tập được giữ riêng cho từng tài khoản; món đã có vẫn được lưu nếu quản trị viên ẩn mẫu đó khỏi hộp mới.</p></div></article>
+          <article><span>06</span><i>💌</i><div><h3>Trao đổi với người khác</h3><p>Trong Bộ sưu tập, chọn Đăng trao đổi và đặt độ hiếm mong muốn. Tin sẽ báo “Đang chờ người nhận”; bạn có thể gỡ tin khi chưa hoàn tất. Khi nhận tin khác, chọn món bằng các thẻ có hình sản phẩm. Hai món được đổi 1:1, không dùng VCO.</p></div></article>
+          <article><span>07</span><i>🔒</i><div><h3>Stake và mở khóa VCO</h3><p>Trong thẻ ví, mở Quản lý stake để chuyển VCO khả dụng vào phần đang khóa. Khi cần dùng lại, nhập số lượng và chọn Mở khóa. Coin đang stake không thể gửi hoặc mua hộp.</p></div></article>
+          <article><span>08</span><i>🔐</i><div><h3>Giữ an toàn cho tài khoản</h3><p>Mật khẩu được băm trước khi lưu. Hãy dùng mật khẩu riêng cho ứng dụng mô phỏng và giữ lại thư mục instance để bảo toàn tài khoản trên máy.</p></div></article>
+          <article><span>09</span><i>🧸</i><div><h3>Đọc độ hiếm và tỉ lệ</h3><p>Bộ sưu tập có 200 mẫu: Mầm non 70%, Lá non 20%, Nụ hoa 7%, Hoa nở 2% và Tinh tú 1%. Mỗi món có một độ hiếm riêng; quản trị viên có thể điều chỉnh trọng số từng mẫu. Tắt một mẫu khỏi cửa hàng sẽ loại mẫu đó khỏi lượt mở mới nhưng không xóa món đã sở hữu.</p></div></article>
+          <article><span>10</span><i>📚</i><div><h3>Duyệt cửa hàng theo trang</h3><p>Cửa hàng hiển thị 20 mẫu mỗi trang để bạn xem ảnh và thông tin rõ ràng. Dùng ô tìm kiếm hoặc bộ lọc độ hiếm; khi lọc, danh sách tự quay về trang đầu.</p></div></article>
+          <article><span>11</span><i>🪴</i><div><h3>Dùng nhiều ví</h3><p>Mỗi ví giữ số dư, hộp chưa mở và vật phẩm riêng. Chọn ví ở thẻ “Ví nhỏ xinh” trước khi mua/mở hộp; vật phẩm giữa các ví cùng tài khoản vẫn được tính trong sổ sở hữu và có thể dùng để trao đổi.</p></div></article>
+          <article><span>12</span><i>🔎</i><div><h3>Xem sổ khối khi cần</h3><p>Cẩm nang có đường dẫn riêng tới trang sổ khối. Trang người chơi chỉ hiển thị mã khối và bản tóm tắt dễ đọc; phần JSON chi tiết vẫn nằm trong khu vực quản trị.</p></div></article>
+        </div>
+        <div class="guide-extra"><span>🔎</span><div><b>Muốn xem các khối và JSON?</b><small>Trình khám phá nâng cao dành cho người tò mò. Nó được để riêng, không nằm trong menu chính.</small></div><a href="/explorer">MỞ TRÌNH KHÁM PHÁ ↗</a></div>
+        <p class="guide-disclaimer">Mochi Garden là trò chơi học tập chạy cục bộ. VCO và vật phẩm không có giá trị tài chính, không kết nối Bitcoin hay mạng blockchain công khai.</p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="walletDialog" class="garden-dialog">
+    <form id="newWalletForm"><button id="closeWalletDialog" class="dialog-close" type="button">×</button><span class="tiny-label">THÊM MỘT CHIẾC TÚI</span><h2>Đặt tên cho ví mới.</h2><label for="newWalletLabel">TÊN VÍ</label><input id="newWalletLabel" minlength="2" maxlength="32" required placeholder="Ví tiết kiệm"><p>Ví mới bắt đầu với 0 VCO và không có hộp.</p><button class="button button-plum wide" type="submit">TẠO VÍ ♡</button></form>
+  </dialog>
+  <dialog id="stakeDialog" class="garden-dialog"><form id="stakeForm"><button id="closeStakeDialog" class="dialog-close" type="button">×</button><span class="tiny-label">VÍ CỦA BẠN · VCO</span><h2>Khóa coin để dành.</h2><p>Số đang stake: <b id="stakeDialogBalance">0.00000000 VCO</b>. Coin bị khóa sẽ không dùng để gửi hoặc mua hộp cho đến khi mở khóa.</p><label for="stakeAmount">SỐ VCO</label><input id="stakeAmount" type="number" min="0.00000001" step="0.00000001" placeholder="0.00000000" required><div class="stake-dialog-actions"><button id="stakeVcoButton" class="button button-plum" type="button">STAKE VCO</button><button id="unstakeVcoButton" class="button button-soft" type="button">MỞ KHÓA</button></div></form></dialog>
+  <dialog id="revealDialog" class="reveal-dialog"><button id="closeReveal" class="dialog-close" type="button">×</button><div class="reveal-confetti">✦ ✿ ✧ ✦ ✿</div><p class="eyebrow">MỘT NGƯỜI BẠN MỚI ĐÃ XUẤT HIỆN</p><img id="revealedImage" class="revealed-image" alt="Minh họa người bạn mới"><span id="revealedRarity" class="rarity-pill rarity-common">MẦM NON</span><h2 id="revealedName">Bạn nhỏ</h2><p id="revealedDescription">Chào bạn đến với khu vườn.</p><small id="revealedSerial" class="revealed-serial"></small><button class="button button-plum" id="revealToCollection" type="button">XEM BỘ SƯU TẬP ♡</button></dialog>
+  <dialog id="listItemDialog" class="garden-dialog"><form id="listItemForm"><button class="dialog-close" type="button" data-close-dialog="listItemDialog">×</button><span class="tiny-label">ĐĂNG MỘT TIN MỚI</span><h2>Đổi bạn nhỏ này?</h2><input id="listingInstanceId" type="hidden"><label for="desiredRarity">BẠN MUỐN NHẬN ĐỘ HIẾM NÀO?</label><select id="desiredRarity"></select><p>Chọn “Bất kỳ” nếu bạn thoải mái với mọi cuộc gặp.</p><button class="button button-berry wide" type="submit">ĐĂNG TRAO ĐỔI 💌</button></form></dialog>
+  <dialog id="acceptTradeDialog" class="garden-dialog offer-dialog"><form id="acceptTradeForm"><button class="dialog-close" type="button" data-close-dialog="acceptTradeDialog">×</button><span class="tiny-label">CHỌN MÓN BẠN MUỐN ĐỔI</span><h2>Trao một, nhận một.</h2><input id="acceptListingId" type="hidden"><input id="offerInstanceId" type="hidden"><div id="offerCollectionGrid" class="offer-collection-grid"></div><p id="wantedRarityNote">Mỗi món được đổi trực tiếp giữa hai bộ sưu tập.</p><button id="confirmTradeButton" class="button button-berry wide" type="submit" disabled>ĐỒNG Ý TRAO ĐỔI 💌</button></form></dialog>
+  <div id="toast" class="garden-toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='vendor/qrcode.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js', v='price-economy-v2') }}" defer></script>
+</body>
+</html>
