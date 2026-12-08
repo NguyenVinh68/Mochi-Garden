@@ -93,6 +93,81 @@ def save_ledger(connection: sqlite3.Connection, state: dict[str, Any]) -> None:
     )
 
 
+def grant_admin_starting_fund(
+    connection: sqlite3.Connection,
+    state: dict[str, Any],
+    user_id: int,
+    address: str,
+    label: str,
+) -> bool:
+    grant_key = ADMIN_FUND_MIGRATION_PREFIX + str(user_id)
+    already_funded = connection.execute(
+        "SELECT 1 FROM app_state WHERE key=?", (grant_key,)
+    ).fetchone()
+    if already_funded is not None:
+        return False
+    if issued_supply_sats(state) + ADMIN_STARTING_BALANCE_SATS > MAX_SUPPLY_SATS:
+        return False
+    grant = {
+        "sender": "NETWORK",
+        "sender_label": "Mạng lưới",
+        "receiver": address,
+        "receiver_label": label,
+        "amount": sats_to_text(ADMIN_STARTING_BALANCE_SATS),
+        "amount_sats": ADMIN_STARTING_BALANCE_SATS,
+        "timestamp": time.time(),
+        "kind": "mint",
+        "details": {"note": "Quỹ khởi điểm quản trị · 100 VCO"},
+    }
+    append_block(state, [grant])
+    connection.execute(
+        "INSERT INTO app_state(key,value) VALUES(?, 'done')", (grant_key,)
+    )
+    return True
+
+
+def ensure_relistable_trade_listings(connection: sqlite3.Connection) -> None:
+    indexes = connection.execute("PRAGMA index_list(trade_listings)").fetchall()
+    for index in indexes:
+        if not index["unique"] or index["partial"]:
+            continue
+        index_name = str(index["name"]).replace('"', '""')
+        indexed_columns = connection.execute(
+            f'PRAGMA index_info("{index_name}")'
+        ).fetchall()
+        if [column["name"] for column in indexed_columns] != ["collectible_id"]:
+            continue
+
+        connection.execute(
+            "ALTER TABLE trade_listings RENAME TO trade_listings_legacy"
+        )
+        connection.execute(
+            """CREATE TABLE trade_listings (
+                id TEXT PRIMARY KEY,
+                collectible_id TEXT NOT NULL REFERENCES collectibles(id),
+                seller_id INTEGER NOT NULL REFERENCES users(id),
+                seller_wallet TEXT NOT NULL,
+                desired_rarity TEXT,
+                status TEXT NOT NULL DEFAULT 'open',
+                created_at REAL NOT NULL,
+                updated_at REAL NOT NULL
+            )"""
+        )
+        connection.execute(
+            "INSERT INTO trade_listings"
+            "(id,collectible_id,seller_id,seller_wallet,desired_rarity,status,created_at,updated_at) "
+            "SELECT id,collectible_id,seller_id,seller_wallet,desired_rarity,status,created_at,updated_at "
+            "FROM trade_listings_legacy"
+        )
+        connection.execute("DROP TABLE trade_listings_legacy")
+        break
+
+    connection.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS uq_trade_listings_open_collectible "
+        "ON trade_listings(collectible_id) WHERE status='open'"
+    )
+
+
 def initialize_storage() -> tuple[dict[str, Any], str]:
     INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
     with connect_db() as connection:
@@ -144,7 +219,7 @@ def initialize_storage() -> tuple[dict[str, Any], str]:
             );
             CREATE TABLE IF NOT EXISTS trade_listings (
                 id TEXT PRIMARY KEY,
-                collectible_id TEXT NOT NULL UNIQUE REFERENCES collectibles(id),
+                collectible_id TEXT NOT NULL REFERENCES collectibles(id),
                 seller_id INTEGER NOT NULL REFERENCES users(id),
                 seller_wallet TEXT NOT NULL,
                 desired_rarity TEXT,
@@ -154,6 +229,7 @@ def initialize_storage() -> tuple[dict[str, Any], str]:
             );
             """
         )
+        ensure_relistable_trade_listings(connection)
         columns = {row["name"] for row in connection.execute("PRAGMA table_info(users)").fetchall()}
         if "role" not in columns:
             connection.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'")
@@ -269,28 +345,12 @@ def initialize_storage() -> tuple[dict[str, Any], str]:
             "ORDER BY w2.created_at,w2.address LIMIT 1)"
         ).fetchall()
         for admin_wallet in admin_wallets:
-            grant_key = ADMIN_FUND_MIGRATION_PREFIX + str(admin_wallet["user_id"])
-            already_funded = connection.execute(
-                "SELECT 1 FROM app_state WHERE key=?", (grant_key,)
-            ).fetchone()
-            if already_funded is not None:
-                continue
-            if issued_supply_sats(state) + ADMIN_STARTING_BALANCE_SATS > MAX_SUPPLY_SATS:
-                continue
-            grant = {
-                "sender": "NETWORK",
-                "sender_label": "Mạng lưới",
-                "receiver": admin_wallet["address"],
-                "receiver_label": admin_wallet["label"],
-                "amount": sats_to_text(ADMIN_STARTING_BALANCE_SATS),
-                "amount_sats": ADMIN_STARTING_BALANCE_SATS,
-                "timestamp": time.time(),
-                "kind": "mint",
-                "details": {"note": "Quỹ khởi điểm quản trị · 100 VCO"},
-            }
-            append_block(state, [grant])
-            connection.execute(
-                "INSERT INTO app_state(key,value) VALUES(?, 'done')", (grant_key,)
+            grant_admin_starting_fund(
+                connection,
+                state,
+                int(admin_wallet["user_id"]),
+                admin_wallet["address"],
+                admin_wallet["label"],
             )
         save_ledger(connection, state)
         secret_key = connection.execute(
@@ -1219,6 +1279,7 @@ def create_admin_cli() -> None:
             (address, user_id, time.time()),
         )
         ledger["wallets"][address] = {"label": label, "owner_id": user_id, "system": False}
+        grant_admin_starting_fund(connection, ledger, user_id, address, label)
         persist_ledger(connection)
     print("Admin created. Open /admin/login to manage the shop.")
 

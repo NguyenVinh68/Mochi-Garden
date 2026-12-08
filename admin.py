@@ -1,4 +1,4 @@
-"""Separate administrator area, led by the 100-item product catalogue."""
+"""Separate administrator area, led by the 200-item product catalogue."""
 
 import re
 import secrets
@@ -69,6 +69,7 @@ def admin_setup_action():
         connection.execute("INSERT INTO wallets(address,owner_id,label,created_at) VALUES(?,?,?,?)", (address, user_id, label, time.time()))
         connection.execute("INSERT INTO box_inventory(wallet_address,owner_id,count,updated_at) VALUES(?,?,0,?)", (address, user_id, time.time()))
         core.ledger["wallets"][address] = {"label": label, "owner_id": user_id, "system": False}
+        core.grant_admin_starting_fund(connection, core.ledger, user_id, address, label)
         core.persist_ledger(connection)
         csrf = core.issue_csrf_after_auth_change()
         session["user_id"] = user_id
