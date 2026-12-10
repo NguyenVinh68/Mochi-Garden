@@ -55,7 +55,9 @@ function selectAdminView(view) {
 }
 
 function populateRaritySelects(rarities, chances) {
-  const labels = Object.entries(rarities);
+  const order = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
+  const rank = (key) => (order.indexOf(key) === -1 ? order.length : order.indexOf(key));
+  const labels = Object.entries(rarities).sort(([a], [b]) => rank(a) - rank(b));
   rarityLabels = Object.fromEntries(labels.map(([key, value]) => [key, value.label]));
   const filter = $('#rarityFilter');
   const editor = $('#productRarity');
@@ -127,7 +129,8 @@ function openProduct(product = null) {
   $('#productRarity').value = product?.rarity || 'common';
   $('#productDropWeight').value = product?.drop_weight ?? 50;
   $('#productDescription').value = product?.description || '';
-  $('#productActive').checked = product ? Boolean(product.active) : true;
+  $('#productVisible').checked = product ? Boolean(product.active) : true;
+  $('#archiveProduct')?.remove();
   $('#productDialog').showModal();
 }
 
@@ -140,7 +143,7 @@ async function saveProduct(event) {
     rarity: $('#productRarity').value,
     drop_weight: Number($('#productDropWeight').value),
     description: $('#productDescription').value.trim(),
-    active: $('#productActive').checked,
+    active: $('#productVisible').checked,
   };
   try {
     if (id) await api('/admin/api/products/' + encodeURIComponent(id), { method: 'PUT', body });
@@ -230,8 +233,10 @@ function downloadLedger() {
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = 'vietcoin-garden-ledger.json';
+  document.body.appendChild(anchor);
   anchor.click();
-  URL.revokeObjectURL(url);
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function loadAccounts() {

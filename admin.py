@@ -180,6 +180,10 @@ def create_product():
         return jsonify({"error": "Trọng số mở hộp cần là số nguyên từ 1 đến 1.000.000."}), 400
     if not 3 <= len(name) <= 80 or rarity not in RARITY_ORDER:
         return jsonify({"error": "Tên sản phẩm hoặc độ hiếm chưa hợp lệ."}), 400
+    if not 2 <= len(series) <= 60:
+        return jsonify({"error": "Tên bộ sưu tập cần có từ 2–60 ký tự."}), 400
+    description = description[:240]
+    active = 0 if data.get("active") in (False, 0, "0", "false") else 1
     product_id = "extra-" + secrets.token_hex(6)
     now = time.time()
     with core.connect_db() as connection:
@@ -189,7 +193,7 @@ def create_product():
             (
                 product_id, name, series, rarity, description,
                 "mochi", "custom", "/static/products/garden-custom.svg", drop_weight,
-                1, 1000, now, now,
+                active, 1000, now, now,
             ),
         )
     return jsonify({"status": "ok", "id": product_id}), 201
