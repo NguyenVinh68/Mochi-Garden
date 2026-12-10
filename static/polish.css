@@ -291,3 +291,9 @@ h1,h2,h3,.wallet-big{font-family:var(--display);font-optical-sizing:auto}
 
 /* readable contrast (>=4.5:1) for secondary text */
 :root:not(.night-garden) .block-list-heading small,:root:not(.night-garden) .block-no-activity,:root:not(.night-garden) .block-transactions>article small,:root:not(.night-garden) .catalog-filter-row>span,:root:not(.night-garden) .collection-item-copy>small,:root:not(.night-garden) .explorer-json-group summary>small,:root:not(.night-garden) .explorer-summary small,:root:not(.night-garden) .garden-dialog p,:root:not(.night-garden) .invite-copy,:root:not(.night-garden) .my-trade-row>div>small,:root:not(.night-garden) .product-copy p,:root:not(.night-garden) .product-copy>small,:root:not(.night-garden) .reveal-dialog>p:not(.eyebrow),:root:not(.night-garden) .shop-pagination b,:root:not(.night-garden) .stake-control-row>span,:root:not(.night-garden) .trade-card-copy p,:root:not(.night-garden) .wallet-list-main>small,:root:not(.night-garden) .welcome-sub,:root:not(.night-garden) .page-title-row p,:root:not(.night-garden) .collection-foot,:root:not(.night-garden) .wallet-staked-line{color:#76697b}
+
+/* dark mode: the shop and hero cards keep a light pastel surface, so keep dark text on them */
+.night-garden .shop-feature,.night-garden .hero-garden-card{color:#3b2b40}
+.night-garden .shop-feature h2,.night-garden .hero-garden-card h2{color:#3b2b40}
+.night-garden .shop-feature p,.night-garden .hero-garden-card p,.night-garden .box-count-line small{color:#5e4f63}
+.night-garden .price-tag span,.night-garden .owned-box-counter small{color:#6c5b6e}
