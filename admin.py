@@ -61,7 +61,7 @@ def admin_setup_action():
                 "INSERT INTO users(username,username_key,password_hash,created_at,role) VALUES(?,?,?,?, 'admin')",
                 (username, username.casefold(), generate_password_hash(password), time.time()),
             )
-        except core.sqlite3.IntegrityError:
+        except core.DBIntegrityError:
             return jsonify({"error": "Tên đăng nhập này đã được sử dụng."}), 409
         user_id = cursor.lastrowid
         address = core.new_address()

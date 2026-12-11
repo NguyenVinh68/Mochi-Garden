@@ -8,7 +8,6 @@ import re
 import secrets
 import sqlite3
 import sys
-import threading
 import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -44,6 +43,7 @@ from blockchain import (
     validate_chain,
 )
 from products import DEFAULT_PRODUCTS, RARITIES, RARITY_ORDER
+import db
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -67,8 +67,15 @@ DEFAULT_ADMIN_PASSWORD_HASH = (
 )
 
 
+DBIntegrityError = db.IntegrityError
+
+
 @contextmanager
 def connect_db():
+    if db.IS_MYSQL:
+        with db.mysql_transaction() as connection:
+            yield connection
+        return
     INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
     DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(DATABASE_PATH, timeout=20)
@@ -168,199 +175,265 @@ def ensure_relistable_trade_listings(connection: sqlite3.Connection) -> None:
     )
 
 
+SHARED_SCHEMA_MARKER = "mysql_schema_v1"
+
+
+def load_ledger_state(connection) -> dict[str, Any]:
+    saved = connection.execute(
+        "SELECT value FROM app_state WHERE key='ledger'"
+    ).fetchone()
+    if saved is None:
+        return new_ledger()
+    try:
+        return normalize_ledger(json.loads(saved["value"]))
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return new_ledger()
+
+
+def session_secret(connection) -> str:
+    return connection.execute(
+        "SELECT value FROM app_state WHERE key='session_secret'"
+    ).fetchone()["value"]
+
+
 def initialize_storage() -> tuple[dict[str, Any], str]:
-    INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
-    with connect_db() as connection:
-        connection.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username TEXT NOT NULL,
-                username_key TEXT NOT NULL UNIQUE,
-                password_hash TEXT NOT NULL,
-                created_at REAL NOT NULL,
-                role TEXT NOT NULL DEFAULT 'user'
-            );
-            CREATE TABLE IF NOT EXISTS wallets (
-                address TEXT PRIMARY KEY,
-                owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-                label TEXT NOT NULL,
-                created_at REAL NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS app_state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS products (
-                id TEXT PRIMARY KEY,
-                name TEXT NOT NULL,
-                series TEXT NOT NULL,
-                rarity TEXT NOT NULL,
-                description TEXT NOT NULL,
-                icon TEXT NOT NULL,
-                accent TEXT NOT NULL,
-                image_path TEXT NOT NULL DEFAULT '',
-                drop_weight INTEGER NOT NULL DEFAULT 50,
-                active INTEGER NOT NULL DEFAULT 1,
-                sort_order INTEGER NOT NULL DEFAULT 0,
-                created_at REAL NOT NULL,
-                updated_at REAL NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS box_inventory (
-                wallet_address TEXT PRIMARY KEY,
-                owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-                count INTEGER NOT NULL DEFAULT 0 CHECK(count >= 0),
-                updated_at REAL NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS collectibles (
-                id TEXT PRIMARY KEY,
-                owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-                wallet_address TEXT NOT NULL,
-                product_id TEXT NOT NULL REFERENCES products(id),
-                acquired_at REAL NOT NULL,
-                source TEXT NOT NULL DEFAULT 'blindbox'
-            );
-            CREATE TABLE IF NOT EXISTS trade_listings (
-                id TEXT PRIMARY KEY,
-                collectible_id TEXT NOT NULL REFERENCES collectibles(id),
-                seller_id INTEGER NOT NULL REFERENCES users(id),
-                seller_wallet TEXT NOT NULL,
-                desired_rarity TEXT,
-                status TEXT NOT NULL DEFAULT 'open',
-                created_at REAL NOT NULL,
-                updated_at REAL NOT NULL
-            );
-            """
-        )
-        ensure_relistable_trade_listings(connection)
-        columns = {row["name"] for row in connection.execute("PRAGMA table_info(users)").fetchall()}
-        if "role" not in columns:
-            connection.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'")
-
-        product_columns = {row["name"] for row in connection.execute("PRAGMA table_info(products)").fetchall()}
-        if "image_path" not in product_columns:
-            connection.execute("ALTER TABLE products ADD COLUMN image_path TEXT NOT NULL DEFAULT ''")
-        if "drop_weight" not in product_columns:
-            connection.execute("ALTER TABLE products ADD COLUMN drop_weight INTEGER NOT NULL DEFAULT 50")
-
-        for product in DEFAULT_PRODUCTS:
-            connection.execute(
-                "INSERT OR IGNORE INTO products"
-                "(id,name,series,rarity,description,icon,accent,image_path,drop_weight,active,sort_order,created_at,updated_at) "
-                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (
-                    product["id"], product["name"], product["series"], product["rarity"],
-                    product["description"], product["icon"], product["accent"],
-                    product["image_path"], product["drop_weight"],
-                    int(product["active"]), product["sort_order"], time.time(), time.time(),
-                ),
-            )
-        # Backfill the new artwork for old records, preserving admin-edited product weights.
-        connection.executemany(
-            "UPDATE products SET image_path=? WHERE id=? AND image_path=''",
-            [(product["image_path"], product["id"]) for product in DEFAULT_PRODUCTS],
-        )
-        rarity_migration = connection.execute(
-            "SELECT value FROM app_state WHERE key='catalog_rarity_200_v1'"
-        ).fetchone()
-        if rarity_migration is None:
-            # The new rows were initially seeded from the full-series rarity list;
-            # rebalance those 100 additions once without touching the original catalogue.
-            connection.executemany(
-                "UPDATE products SET rarity=? WHERE id=?",
-                [(product["rarity"], product["id"]) for product in DEFAULT_PRODUCTS[100:]],
-            )
-            connection.execute(
-                "INSERT INTO app_state(key,value) VALUES('catalog_rarity_200_v1','done')"
-            )
-
-        rarity_migration_v2 = connection.execute(
-            "SELECT value FROM app_state WHERE key='catalog_rarity_200_v2'"
-        ).fetchone()
-        if rarity_migration_v2 is None:
-            # Apply the harder 70 / 20 / 7 / 2 / 1 default across built-in items.
-            # Owned collectibles keep their IDs and history; only their catalogue tier changes.
-            connection.executemany(
-                "UPDATE products SET rarity=?,updated_at=? WHERE id=?",
-                [(product["rarity"], time.time(), product["id"]) for product in DEFAULT_PRODUCTS],
-            )
-            connection.execute(
-                "INSERT INTO app_state(key,value) VALUES('catalog_rarity_200_v2','done')"
-            )
-
-        # Seed an admin only when a private bootstrap password is configured.
-        admin_exists = connection.execute(
-            "SELECT 1 FROM users WHERE username_key='admin'"
-        ).fetchone()
-        if admin_exists is None and DEFAULT_ADMIN_PASSWORD_HASH is not None:
-            cursor = connection.execute(
-                "INSERT INTO users(username,username_key,password_hash,created_at,role) VALUES(?,?,?,?, 'admin')",
-                ("admin", "admin", DEFAULT_ADMIN_PASSWORD_HASH, time.time()),
-            )
-            admin_id = cursor.lastrowid
-            admin_address = "VC-" + secrets.token_hex(9).upper()
-            admin_label = "admin · quản trị"
-            connection.execute(
-                "INSERT INTO wallets(address,owner_id,label,created_at) VALUES(?,?,?,?)",
-                (admin_address, admin_id, admin_label, time.time()),
-            )
-            connection.execute(
-                "INSERT INTO box_inventory(wallet_address,owner_id,count,updated_at) VALUES(?,?,0,?)",
-                (admin_address, admin_id, time.time()),
-            )
-
-        secret = connection.execute(
-            "SELECT value FROM app_state WHERE key='session_secret'"
-        ).fetchone()
-        if secret is None:
-            connection.execute(
-                "INSERT INTO app_state(key,value) VALUES('session_secret',?)",
-                (secrets.token_hex(32),),
-            )
-        saved = connection.execute(
-            "SELECT value FROM app_state WHERE key='ledger'"
-        ).fetchone()
-        if saved is None:
-            state = new_ledger()
+    if not db.IS_MYSQL:
+        INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
+    with db.shared_lock(), connect_db() as connection:
+        if db.IS_MYSQL:
+            if db.table_exists(connection, "app_state") and connection.execute(
+                "SELECT 1 FROM app_state WHERE key=?", (SHARED_SCHEMA_MARKER,)
+            ).fetchone():
+                # Already set up by an earlier instance: just read the shared state.
+                return load_ledger_state(connection), session_secret(connection)
+            create_shared_storage(connection)
         else:
-            try:
-                state = normalize_ledger(json.loads(saved["value"]))
-            except (TypeError, ValueError, json.JSONDecodeError):
-                state = new_ledger()
-
-        wallet_rows = connection.execute(
-            "SELECT address,owner_id,label FROM wallets"
-        ).fetchall()
-        for wallet in wallet_rows:
-            state["wallets"].setdefault(
-                wallet["address"],
-                {"label": wallet["label"], "owner_id": wallet["owner_id"], "system": False},
-            )
-            connection.execute(
-                "INSERT OR IGNORE INTO box_inventory(wallet_address,owner_id,count,updated_at) "
-                "VALUES(?,?,0,?)",
-                (wallet["address"], wallet["owner_id"], time.time()),
-            )
-
-        admin_wallets = connection.execute(
-            "SELECT u.id AS user_id,w.address,w.label FROM users u JOIN wallets w ON w.owner_id=u.id "
-            "WHERE u.role='admin' AND w.address=(SELECT address FROM wallets w2 WHERE w2.owner_id=u.id "
-            "ORDER BY w2.created_at,w2.address LIMIT 1)"
-        ).fetchall()
-        for admin_wallet in admin_wallets:
-            grant_admin_starting_fund(
-                connection,
-                state,
-                int(admin_wallet["user_id"]),
-                admin_wallet["address"],
-                admin_wallet["label"],
-            )
+            create_local_storage(connection)
+        seed_storage(connection)
+        state = load_ledger_state(connection)
+        repair_storage(connection, state)
         save_ledger(connection, state)
-        secret_key = connection.execute(
-            "SELECT value FROM app_state WHERE key='session_secret'"
-        ).fetchone()["value"]
-    return state, secret_key
+        if db.IS_MYSQL:
+            connection.execute(
+                "INSERT INTO app_state(key,value) VALUES(?, 'done')", (SHARED_SCHEMA_MARKER,)
+            )
+        return state, session_secret(connection)
+
+
+def create_shared_storage(connection) -> None:
+    connection.executescript(db.MYSQL_SCHEMA)
+    # A new server database gets today's catalogue directly, so the old SQLite
+    # catalogue migrations only need to be recorded as done.
+    connection.executemany(
+        "INSERT OR IGNORE INTO app_state(key,value) VALUES(?, 'done')",
+        [("catalog_rarity_200_v1",), ("catalog_rarity_200_v2",)],
+    )
+
+
+def create_local_storage(connection) -> None:
+    connection.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL,
+            username_key TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            created_at REAL NOT NULL,
+            role TEXT NOT NULL DEFAULT 'user'
+        );
+        CREATE TABLE IF NOT EXISTS wallets (
+            address TEXT PRIMARY KEY,
+            owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            label TEXT NOT NULL,
+            created_at REAL NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS app_state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS products (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            series TEXT NOT NULL,
+            rarity TEXT NOT NULL,
+            description TEXT NOT NULL,
+            icon TEXT NOT NULL,
+            accent TEXT NOT NULL,
+            image_path TEXT NOT NULL DEFAULT '',
+            drop_weight INTEGER NOT NULL DEFAULT 50,
+            active INTEGER NOT NULL DEFAULT 1,
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            created_at REAL NOT NULL,
+            updated_at REAL NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS box_inventory (
+            wallet_address TEXT PRIMARY KEY,
+            owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            count INTEGER NOT NULL DEFAULT 0 CHECK(count >= 0),
+            updated_at REAL NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS collectibles (
+            id TEXT PRIMARY KEY,
+            owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            wallet_address TEXT NOT NULL,
+            product_id TEXT NOT NULL REFERENCES products(id),
+            acquired_at REAL NOT NULL,
+            source TEXT NOT NULL DEFAULT 'blindbox'
+        );
+        CREATE TABLE IF NOT EXISTS trade_listings (
+            id TEXT PRIMARY KEY,
+            collectible_id TEXT NOT NULL REFERENCES collectibles(id),
+            seller_id INTEGER NOT NULL REFERENCES users(id),
+            seller_wallet TEXT NOT NULL,
+            desired_rarity TEXT,
+            status TEXT NOT NULL DEFAULT 'open',
+            created_at REAL NOT NULL,
+            updated_at REAL NOT NULL
+        );
+        """
+    )
+    ensure_relistable_trade_listings(connection)
+    columns = {row["name"] for row in connection.execute("PRAGMA table_info(users)").fetchall()}
+    if "role" not in columns:
+        connection.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'")
+
+    product_columns = {row["name"] for row in connection.execute("PRAGMA table_info(products)").fetchall()}
+    if "image_path" not in product_columns:
+        connection.execute("ALTER TABLE products ADD COLUMN image_path TEXT NOT NULL DEFAULT ''")
+    if "drop_weight" not in product_columns:
+        connection.execute("ALTER TABLE products ADD COLUMN drop_weight INTEGER NOT NULL DEFAULT 50")
+
+
+def seed_storage(connection) -> None:
+    now = time.time()
+    connection.executemany(
+        "INSERT OR IGNORE INTO products"
+        "(id,name,series,rarity,description,icon,accent,image_path,drop_weight,active,sort_order,created_at,updated_at) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        [
+            (
+                product["id"], product["name"], product["series"], product["rarity"],
+                product["description"], product["icon"], product["accent"],
+                product["image_path"], product["drop_weight"],
+                int(product["active"]), product["sort_order"], now, now,
+            )
+            for product in DEFAULT_PRODUCTS
+        ],
+    )
+    if not db.IS_MYSQL:
+        # Old local databases may predate the artwork and rarity columns' current values.
+        backfill_local_catalogue(connection)
+    seed_admin_and_secret(connection)
+
+
+def backfill_local_catalogue(connection) -> None:
+    # Backfill the new artwork for old records, preserving admin-edited product weights.
+    connection.executemany(
+        "UPDATE products SET image_path=? WHERE id=? AND image_path=''",
+        [(product["image_path"], product["id"]) for product in DEFAULT_PRODUCTS],
+    )
+    rarity_migration = connection.execute(
+        "SELECT value FROM app_state WHERE key='catalog_rarity_200_v1'"
+    ).fetchone()
+    if rarity_migration is None:
+        # The new rows were initially seeded from the full-series rarity list;
+        # rebalance those 100 additions once without touching the original catalogue.
+        connection.executemany(
+            "UPDATE products SET rarity=? WHERE id=?",
+            [(product["rarity"], product["id"]) for product in DEFAULT_PRODUCTS[100:]],
+        )
+        connection.execute(
+            "INSERT INTO app_state(key,value) VALUES('catalog_rarity_200_v1','done')"
+        )
+
+    rarity_migration_v2 = connection.execute(
+        "SELECT value FROM app_state WHERE key='catalog_rarity_200_v2'"
+    ).fetchone()
+    if rarity_migration_v2 is None:
+        # Apply the harder 70 / 20 / 7 / 2 / 1 default across built-in items.
+        # Owned collectibles keep their IDs and history; only their catalogue tier changes.
+        connection.executemany(
+            "UPDATE products SET rarity=?,updated_at=? WHERE id=?",
+            [(product["rarity"], time.time(), product["id"]) for product in DEFAULT_PRODUCTS],
+        )
+        connection.execute(
+            "INSERT INTO app_state(key,value) VALUES('catalog_rarity_200_v2','done')"
+        )
+
+
+def seed_admin_and_secret(connection) -> None:
+    # Seed an admin only when a private bootstrap password is configured.
+    admin_exists = connection.execute(
+        "SELECT 1 FROM users WHERE username_key='admin'"
+    ).fetchone()
+    if admin_exists is None and DEFAULT_ADMIN_PASSWORD_HASH is not None:
+        cursor = connection.execute(
+            "INSERT INTO users(username,username_key,password_hash,created_at,role) VALUES(?,?,?,?, 'admin')",
+            ("admin", "admin", DEFAULT_ADMIN_PASSWORD_HASH, time.time()),
+        )
+        admin_id = cursor.lastrowid
+        admin_address = "VC-" + secrets.token_hex(9).upper()
+        admin_label = "admin · quản trị"
+        connection.execute(
+            "INSERT INTO wallets(address,owner_id,label,created_at) VALUES(?,?,?,?)",
+            (admin_address, admin_id, admin_label, time.time()),
+        )
+        connection.execute(
+            "INSERT INTO box_inventory(wallet_address,owner_id,count,updated_at) VALUES(?,?,0,?)",
+            (admin_address, admin_id, time.time()),
+        )
+
+    secret = connection.execute(
+        "SELECT value FROM app_state WHERE key='session_secret'"
+    ).fetchone()
+    if secret is None:
+        connection.execute(
+            "INSERT INTO app_state(key,value) VALUES('session_secret',?)",
+            (secrets.token_hex(32),),
+        )
+
+
+def repair_storage(connection, state: dict[str, Any]) -> None:
+    wallet_rows = connection.execute(
+        "SELECT address,owner_id,label FROM wallets"
+    ).fetchall()
+    for wallet in wallet_rows:
+        state["wallets"].setdefault(
+            wallet["address"],
+            {"label": wallet["label"], "owner_id": wallet["owner_id"], "system": False},
+        )
+        connection.execute(
+            "INSERT OR IGNORE INTO box_inventory(wallet_address,owner_id,count,updated_at) "
+            "VALUES(?,?,0,?)",
+            (wallet["address"], wallet["owner_id"], time.time()),
+        )
+
+    admin_wallets = connection.execute(
+        "SELECT u.id AS user_id,w.address,w.label FROM users u JOIN wallets w ON w.owner_id=u.id "
+        "WHERE u.role='admin' AND w.address=(SELECT address FROM wallets w2 WHERE w2.owner_id=u.id "
+        "ORDER BY w2.created_at,w2.address LIMIT 1)"
+    ).fetchall()
+    for admin_wallet in admin_wallets:
+        grant_admin_starting_fund(
+            connection,
+            state,
+            int(admin_wallet["user_id"]),
+            admin_wallet["address"],
+            admin_wallet["label"],
+        )
 
 
 ledger, app_secret = initialize_storage()
-ledger_lock = threading.RLock()
+
+
+def refresh_ledger() -> None:
+    """Reload the shared ledger so this instance sees writes made by the others."""
+    if not db.IS_MYSQL:
+        return
+    with connect_db() as connection:
+        state = load_ledger_state(connection)
+    # update() swaps each top-level value at once, so a concurrent reader never sees missing keys.
+    ledger.update(state)
+
+
+ledger_lock = db.LedgerLock(refresh_ledger)
 
 app = Flask(__name__)
 app.config.update(
@@ -397,6 +470,13 @@ def protect_requests():
         supplied = request.headers.get("X-CSRF-Token", "")
         if not expected or not supplied or not secrets.compare_digest(expected, supplied):
             return jsonify({"error": "Phiên làm việc đã hết hạn. Hãy tải lại trang rồi thử lại."}), 400
+
+
+@app.before_request
+def sync_shared_ledger():
+    # With a shared database another instance may have written since our last request.
+    if db.IS_MYSQL and (request.path.startswith("/api/") or request.path.startswith("/admin/api/")):
+        refresh_ledger()
 
 
 @app.after_request
@@ -828,7 +908,7 @@ def register():
                         "user": {"id": user_id, "username": username, "role": "user"},
                     }
                 ), 201
-        except sqlite3.IntegrityError:
+        except DBIntegrityError:
             return jsonify({"error": "Tên đăng nhập này đã được sử dụng."}), 409
 
 
@@ -1154,7 +1234,7 @@ def list_trade_item():
                 "VALUES(?,?,?,?,?,'open',?,?)",
                 (secrets.token_urlsafe(12), instance_id, g.user["id"], item["wallet_address"], desired, time.time(), time.time()),
             )
-        except sqlite3.IntegrityError:
+        except DBIntegrityError:
             return jsonify({"error": "Vật phẩm này đã được đăng trao đổi."}), 409
     return jsonify({"status": "ok"})
 

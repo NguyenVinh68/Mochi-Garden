@@ -1,1 +1,4 @@
 Flask>=3.1,<4
+# Only needed when DATABASE_URL points at TiDB/MySQL.
+PyMySQL>=1.1,<2
+certifi>=2024.2
