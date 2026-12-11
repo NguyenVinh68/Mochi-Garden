@@ -134,7 +134,7 @@ Người chơi không cần đào. Đây là sổ cái chạy trong ứng dụng
 ## 🧰 Công nghệ
 
 - **Python 3.10+, Flask 3.1**: máy chủ, trang và API JSON.
-- **SQLite**: tài khoản, danh mục, bộ sưu tập, tin trao đổi và trạng thái sổ cái.
+- **SQLite** khi chạy trên máy, **TiDB** (tương thích MySQL, qua PyMySQL) khi chạy trên Vercel: tài khoản, danh mục, bộ sưu tập, tin trao đổi và trạng thái sổ cái. `db.py` chọn database theo biến `DATABASE_URL`.
 - **HTML, CSS, JavaScript thuần**: không framework, không bước build.
 - **Google Fonts**: Fraunces (tiêu đề) và Be Vietnam Pro (nội dung), cả hai hỗ trợ tiếng Việt. Khi không có mạng, trang dùng Segoe UI.
 - **SVG**: 200 hình figure đi kèm repo, sinh bằng `figure_art.py` / `figure_factory.js`.
@@ -154,6 +154,8 @@ Mochi-Garden/
 ├── figure_products.json    # Dữ liệu cho công cụ tạo hình
 ├── package_figures.cjs     # Đóng gói bộ hình
 ├── main.py                 # Điểm vào cho Vercel
+├── db.py                   # Kết nối SQLite / TiDB, dịch SQL, khóa sổ cái dùng chung
+├── vercel.json             # Chạy Function ở Singapore, cạnh cụm TiDB
 ├── requirements.txt
 ├── templates/
 │   ├── index.html          # Ứng dụng người chơi (một trang, nhiều khu)
@@ -284,11 +286,19 @@ Repo đã nối với Vercel: mỗi lần push lên nhánh `main`, Vercel tự b
 | --- | --- |
 | `MOCHI_ADMIN_PASSWORD` | Mật khẩu tạo admin, chỉ dùng khi database mới |
 | `SECRET_KEY` | Khóa ký cookie phiên. Nên đặt cố định để không bị đăng xuất khi Function khởi động lại |
-| `VIETCOIN_INSTANCE_DIR` | Thư mục chứa SQLite (trên Vercel mặc định là `/tmp/mochi-garden`) |
+| `DATABASE_URL` | Chuỗi kết nối TiDB/MySQL: `mysql://USER:PASSWORD@HOST:4000/mochi_garden`. Có biến này thì app dùng TiDB; không có thì dùng SQLite. Thêm `?ssl=false` chỉ khi kết nối MySQL cục bộ không có TLS |
 | `VIETCOIN_COOKIE_SECURE` | Đặt `1` để cookie chỉ gửi qua HTTPS |
 
-> [!WARNING]
-> Trên Vercel, SQLite nằm trong `/tmp`. Đây không phải nơi lưu trữ lâu dài: tài khoản và vật phẩm có thể mất khi Function khởi động lại, và các máy chạy khác nhau có thể thấy dữ liệu khác nhau. Bản demo chỉ để xem thử. Muốn nhiều người chơi lâu dài, hãy chuyển sang một database dùng chung như Postgres.
+### Vì sao cần TiDB
+
+Vercel chạy app thành nhiều bản song song và xóa ổ đĩa tạm (`/tmp`) khi một bản ngừng chạy. Nếu SQLite nằm ở đó, mỗi bản có dữ liệu riêng, nên chỉ cần tải lại trang là có thể "mất" tài khoản hoặc vật phẩm. Với `DATABASE_URL`:
+
+- Mọi bản app đọc và ghi cùng một cụm **TiDB Cloud Starter** (gói miễn phí).
+- Sổ cái được đọc lại từ database ở mỗi request API. Các lệnh ghi xếp hàng qua khóa `GET_LOCK`, nên hai bản app không ghi đè sổ cái của nhau.
+- Lần khởi động đầu tiên tự tạo database, bảng và 200 sản phẩm. Những lần sau chỉ đọc dữ liệu.
+- `vercel.json` đặt Function ở vùng `sin1`, cạnh cụm TiDB ở Singapore. Khi Function chạy ở Mỹ, mỗi lần tải dashboard mất khoảng 7 giây. Ở Singapore chỉ còn khoảng 0,6 giây.
+
+Thiết lập: tạo cụm TiDB Cloud Starter, bấm **Connect → Generate Password**, rồi đặt `DATABASE_URL` trong **Vercel → Settings → Environment Variables** cho Production và Preview.
 
 ## 🛡️ Bảo mật
 
@@ -305,7 +315,7 @@ Repo đã nối với Vercel: mỗi lần push lên nhánh `main`, Vercel tự b
 ## 🧩 Giới hạn hiện tại
 
 - VCO và chuỗi khối chỉ là mô phỏng, không có giá trị thanh toán.
-- Bản Vercel chưa có database bền vững.
+- Sổ cái được lưu thành một dòng JSON trong bảng `app_state`. Mỗi lệnh ghi phải chép lại cả sổ và chờ khóa chung, nên số người ghi cùng lúc bị giới hạn. Muốn mở rộng nên lưu mỗi khối thành một dòng riêng.
 - Chưa có:
   - giới hạn số lần thử đăng nhập;
   - khôi phục mật khẩu hoặc xác minh email;
@@ -313,6 +323,13 @@ Repo đã nối với Vercel: mỗi lần push lên nhánh `main`, Vercel tự b
 - Chạy cục bộ phù hợp cho một máy; cần tự sao lưu dữ liệu.
 
 ## 📝 Nhật ký thay đổi
+
+### Tháng 12/2026: Dữ liệu bền vững với TiDB
+
+- Sửa lỗi tải lại trang (F5) trên bản Vercel làm mất dữ liệu. Nguyên nhân: SQLite nằm trong `/tmp`, nơi mỗi bản app có ổ đĩa riêng và bị xóa khi khởi động lại.
+- Thêm `db.py`: một lớp kết nối dùng cho cả SQLite lẫn TiDB, tự dịch các câu SQL riêng của SQLite (`INSERT OR IGNORE`, `ON CONFLICT`, cột `key`).
+- Sổ cái được đọc lại từ database ở mỗi request và được khóa bằng `GET_LOCK` giữa các bản app.
+- Function chạy ở Singapore (`sin1`): thời gian tải dashboard giảm từ khoảng 7 giây xuống khoảng 0,6 giây.
 
 ### Tháng 12/2026: Kể chuyện bằng chuyển động
 
