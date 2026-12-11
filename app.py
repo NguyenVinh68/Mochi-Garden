@@ -716,10 +716,17 @@ def dashboard_data(user: sqlite3.Row, selected: sqlite3.Row) -> dict[str, Any]:
     }
     series = []
     total = 0
+    # Đếm cột mốc hành trình trên mọi ví của người chơi, dựa vào sổ cái (bền hơn lịch sử 18 dòng của một ví).
+    own_addresses = {wallet["address"] for wallet in wallets}
+    journey = {"bought": 0, "opened": 0, "traded": 0}
+    journey_kinds = {"blindbox_purchase": "bought", "blindbox_open": "opened", "collectible_trade": "traded"}
     for block in ledger["chain"]:
         for transaction in block.get("data", []) if isinstance(block.get("data"), list) else []:
             if transaction.get("kind") in {"mint", "mining_reward"}:
                 total += amount_sats(transaction)
+            key = journey_kinds.get(transaction.get("kind"))
+            if key and own_addresses & {transaction.get("sender"), transaction.get("receiver")}:
+                journey[key] += 1
         series.append({"index": block["index"], "issued_sats": total, "issued": sats_to_text(total)})
     return {
         "user": {"id": user["id"], "username": user["username"], "role": user["role"]},
@@ -737,6 +744,7 @@ def dashboard_data(user: sqlite3.Row, selected: sqlite3.Row) -> dict[str, Any]:
         "network": network,
         "economics": bitcoin_economics(),
         "supply_series": series,
+        "journey": journey,
     }
 
 

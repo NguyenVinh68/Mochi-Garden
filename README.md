@@ -84,6 +84,7 @@ Dự án phù hợp để tìm hiểu các phần sau:
 | 💌 **Trao đổi** | Đăng một món kèm độ hiếm muốn nhận. Người khác chọn một món của họ để đổi 1:1, không dùng VCO. Có thể gỡ tin khi chưa ai nhận. |
 | 👛 **Ví** | Tối đa 8 ví mỗi tài khoản. Có mã QR địa chỉ, **gửi VCO**, **stake / mở khóa** và lịch sử hoạt động. |
 | 🔎 **Trình khám phá** | Trang `/explorer` cho người tò mò: xem từng khối, giao dịch và JSON. |
+| 📖 **Câu chuyện** | 5 chương có lời dẫn, thanh hành trình, cảnh mở hộp 3 bước, cánh hoa và hiệu ứng khi cuộn. |
 | 🌙 **Giao diện** | Chế độ sáng/tối, chạy tốt trên điện thoại, tôn trọng thiết lập "giảm chuyển động". Chữ đạt độ tương phản 4.5:1. |
 | ⚙️ **Quản trị** | Quản lý danh mục, độ hiếm, trọng số rơi, ẩn/hiện sản phẩm. Xem tài khoản, đọc và kiểm tra sổ cái. |
 
@@ -164,6 +165,7 @@ Mochi-Garden/
 │   ├── app.js · admin.js · explorer.js
 │   ├── styles.css · garden-extra.css · refresh.css   # Giao diện gốc
 │   ├── polish.css          # Lớp giao diện mới cho người chơi và explorer
+│   ├── story.css · story.js # Lớp kể chuyện: chương, hành trình, cảnh mở hộp, cánh hoa
 │   ├── admin.css · admin-refresh.css · admin-polish.css
 │   ├── favicon.svg
 │   ├── vendor/             # qrcode.js
@@ -311,6 +313,20 @@ Repo đã nối với Vercel: mỗi lần push lên nhánh `main`, Vercel tự b
 - Chạy cục bộ phù hợp cho một máy; cần tự sao lưu dữ liệu.
 
 ## 📝 Nhật ký thay đổi
+
+### Tháng 12/2026: Kể chuyện bằng chuyển động
+
+- Trò chơi được kể thành **5 chương**: Khu vườn của bạn → Chiếc hộp bí mật → Cuộc gặp gỡ → Những người bạn → Trao gửi. Mỗi trang mở đầu bằng một lời dẫn chuyện.
+- Thanh **Hành trình của bạn** ở trang chủ cho biết bạn đang ở chương nào. Số liệu được máy chủ đếm từ sổ cái trên mọi ví (trường `journey` trong `/api/dashboard`).
+- Mở hộp thành **ba cảnh**:
+  1. hộp rung;
+  2. nắp bật ra, tia sáng theo màu độ hiếm;
+  3. bạn mới xuất hiện cùng mưa cánh hoa (hiếm càng nhiều cánh).
+
+  Chạm vào cảnh để bỏ qua.
+- Thẻ hiện dần khi cuộn, linh vật và hình minh họa nghiêng theo chuột, số dư "nảy" khi thay đổi, cánh hoa trôi ở trang đăng nhập.
+- Không dùng thư viện ngoài (giữ CSP chặt). Tất cả hiệu ứng tắt khi máy bật "giảm chuyển động".
+- `story.js` chỉ lắng nghe sự kiện `mochi:view`, `mochi:dashboard`, `mochi:reveal` do `app.js` phát ra. Bỏ file này đi, trò chơi vẫn chạy.
 
 ### Tháng 12/2026: Giao diện mới và sửa lỗi
 

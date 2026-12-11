@@ -121,6 +121,7 @@
     if (name === 'shop') loadShop();
     if (name === 'collection') loadCollection();
     if (name === 'trades') loadTrades();
+    document.dispatchEvent(new CustomEvent('mochi:view', { detail: name }));
   }
 
   function enterWorkspace(user) {
@@ -202,6 +203,7 @@
     renderOverview(data);
     renderWalletCards(data);
     if (currentView === 'collection') renderCollection();
+    document.dispatchEvent(new CustomEvent('mochi:dashboard', { detail: data }));
   }
 
   async function refreshDashboard() {
@@ -309,6 +311,7 @@
       pill.textContent = rarityNames[result.product.rarity];
       pill.className = `rarity-pill rarity-${result.product.rarity}`;
       $('#revealedSerial').textContent = `MÃ SƯU TẦM · ${result.product.instance_id}`;
+      document.dispatchEvent(new CustomEvent('mochi:reveal', { detail: result.product }));
       setDialogOpen($('#revealDialog'));
     } catch (error) { showToast(error.message, true); }
     finally { openingBox = false; if (button) button.disabled = false; }
