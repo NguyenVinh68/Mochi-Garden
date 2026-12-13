@@ -99,6 +99,7 @@ Mô hình VCO lấy cảm hứng từ cách Bitcoin chia đơn vị và giới h
 - **SQLite** – tài khoản, danh mục, bộ sưu tập và dữ liệu sổ cái khi chạy cục bộ.
 - **HTML, CSS và JavaScript thuần** – giao diện người chơi và khu quản trị.
 - **SVG** – 200 hình figure đi kèm dự án, không cần tải ảnh từ dịch vụ bên ngoài.
+- **Google Fonts (Fraunces, Be Vietnam Pro)** – font tiêu đề và nội dung hỗ trợ tiếng Việt; khi không có mạng, trang tự dùng Segoe UI.
 - **Vercel Python Functions** – bản demo trực tuyến.
 
 ## 🗂️ Cấu trúc thư mục
@@ -119,7 +120,10 @@ Do-an-tien-giai-thuat-v-CN-Blockchain/
 ├── static/
 │   ├── app.js                # Tương tác phía người chơi
 │   ├── admin.js              # Tương tác khu quản trị
-│   ├── styles.css            # Giao diện người chơi
+│   ├── styles.css            # Giao diện người chơi (nền)
+│   ├── polish.css            # Lớp giao diện mới: font, thẻ theo độ hiếm, hiệu ứng, chế độ tối
+│   ├── admin-polish.css      # Lớp giao diện mới cho khu quản trị
+│   ├── favicon.svg           # Biểu tượng tab
 │   └── products/             # 200 SVG và ảnh figure
 ├── instance/                 # SQLite cục bộ (tạo khi chạy, không đưa lên Git)
 ├── .gitignore
@@ -204,6 +208,7 @@ Mở website tại [mochi-garden-vinh.vercel.app](https://mochi-garden-vinh.verc
 
 - Mật khẩu người chơi được băm trước khi lưu; mật khẩu không được trả về trong API quản trị.
 - Các thao tác ghi API yêu cầu CSRF token.
+- Content-Security-Policy chỉ cho phép thêm **fonts.googleapis.com** (CSS font) và **fonts.gstatic.com** (tệp font) ngoài chính máy chủ.
 - Ứng dụng thêm các header hạn chế nhúng trang, nội dung và quyền trình duyệt.
 - **.env**, thư mục **instance/** và dữ liệu SQLite được loại khỏi Git.
 - Giữ **MOCHI_ADMIN_PASSWORD** và **SECRET_KEY** trong cấu hình riêng của hosting; không ghi giá trị thật vào README, mã nguồn hoặc ảnh chụp công khai.
@@ -216,6 +221,16 @@ Mở website tại [mochi-garden-vinh.vercel.app](https://mochi-garden-vinh.verc
 - Chưa có giới hạn tốc độ cho đăng nhập/đăng ký, khôi phục mật khẩu qua email, xác minh email hoặc tích hợp thanh toán; không dùng mật khẩu trùng với tài khoản khác.
 - Hình sản phẩm mặc định là SVG có sẵn; quản trị hiện điều chỉnh thông tin và trọng số chứ chưa tải ảnh mới lên từ trình duyệt.
 - Bản chạy cục bộ phù hợp để thử nghiệm trên một máy; sao lưu dữ liệu thủ công.
+
+## 📝 Nhật ký thay đổi
+
+**Bản cập nhật giao diện và sửa lỗi**
+
+- Giao diện: font Fraunces + Be Vietnam Pro, chữ nhỏ dễ đọc hơn và đạt độ tương phản 4.5:1, thẻ sản phẩm/bộ sưu tập/trao đổi theo màu độ hiếm, hiệu ứng mở hộp, header kính mờ, chế độ tối đầy đủ hơn, tôn trọng thiết lập giảm chuyển động.
+- Thêm hộp thoại **Gửi VCO** trong thẻ ví và favicon cho mọi trang.
+- Không thể dùng món đang đăng trao đổi để nhận tin của người khác (trước đây tạo tin trao đổi "mồ côi").
+- Admin: ô "Hiển thị trong cửa hàng" hoạt động lại khi sửa và khi tạo sản phẩm; nút "Ẩn sản phẩm" không còn lọt vào hộp thoại thêm mới; giới hạn độ dài tên bộ sưu tập và mô tả.
+- Chống bấm mua/mở hộp nhiều lần; hộp chúc mừng luôn nằm giữa màn hình; `/explorer` chuyển về trang chủ khi chưa đăng nhập; lời chào hiện đúng thứ trong tuần.
 
 ## 👤 Tác giả
 

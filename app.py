@@ -406,8 +406,9 @@ def secure_response(response):
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; img-src 'self' data:; style-src 'self'; "
-        "script-src 'self'; font-src 'self'; connect-src 'self'; "
+        "default-src 'self'; img-src 'self' data:; "
+        "style-src 'self' https://fonts.googleapis.com; "
+        "script-src 'self'; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; "
         "object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
     )
     if request.path.startswith("/api/") or request.path.startswith("/admin/api/"):
@@ -744,9 +745,15 @@ def home():
     return render_template("index.html", csrf_token=csrf_value())
 
 
+@app.get("/favicon.ico")
+def favicon():
+    return redirect(url_for("static", filename="favicon.svg"), code=301)
+
+
 @app.get("/explorer")
-@login_required
 def explorer():
+    if current_user() is None:
+        return redirect(url_for("home"))
     return render_template("explorer.html", csrf_token=csrf_value())
 
 
@@ -1133,11 +1140,14 @@ def list_trade_item():
             return jsonify({"error": "Vật phẩm này không thuộc bộ sưu tập của bạn."}), 404
         if item["listing_id"]:
             return jsonify({"error": "Vật phẩm này đã được đăng trao đổi."}), 409
-        connection.execute(
-            "INSERT INTO trade_listings(id,collectible_id,seller_id,seller_wallet,desired_rarity,status,created_at,updated_at) "
-            "VALUES(?,?,?,?,?,'open',?,?)",
-            (secrets.token_urlsafe(12), instance_id, g.user["id"], item["wallet_address"], desired, time.time(), time.time()),
-        )
+        try:
+            connection.execute(
+                "INSERT INTO trade_listings(id,collectible_id,seller_id,seller_wallet,desired_rarity,status,created_at,updated_at) "
+                "VALUES(?,?,?,?,?,'open',?,?)",
+                (secrets.token_urlsafe(12), instance_id, g.user["id"], item["wallet_address"], desired, time.time(), time.time()),
+            )
+        except sqlite3.IntegrityError:
+            return jsonify({"error": "Vật phẩm này đã được đăng trao đổi."}), 409
     return jsonify({"status": "ok"})
 
 
@@ -1145,6 +1155,8 @@ def list_trade_item():
 @login_required
 def cancel_trade():
     listing_id = payload().get("listing_id")
+    if not isinstance(listing_id, str):
+        return jsonify({"error": "Không tìm thấy tin trao đổi đang mở của bạn."}), 404
     with connect_db() as connection:
         updated = connection.execute(
             "UPDATE trade_listings SET status='cancelled',updated_at=? "
@@ -1182,6 +1194,12 @@ def accept_trade():
             return jsonify({"error": "Bạn không thể nhận tin của chính mình."}), 400
         if offered is None:
             return jsonify({"error": "Vật phẩm đem đổi không thuộc ví của bạn."}), 404
+        offered_listed = connection.execute(
+            "SELECT 1 FROM trade_listings WHERE collectible_id=? AND status='open'",
+            (offered_id,),
+        ).fetchone()
+        if offered_listed is not None:
+            return jsonify({"error": "Món này đang được bạn đăng trao đổi. Hãy gỡ tin trước khi dùng nó để đổi."}), 409
         if listing["desired_rarity"] and offered["rarity"] != listing["desired_rarity"]:
             return jsonify({"error": "Người đăng đang tìm vật phẩm độ hiếm " + RARITIES[listing["desired_rarity"]]["label"] + "."}), 400
         seller = connection.execute(

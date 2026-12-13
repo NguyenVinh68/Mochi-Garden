@@ -9,6 +9,11 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='garden-extra.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='refresh.css', v='product-frame-v2') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='polish.css', v='polish-v2') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
 </head>
 <body>
   <div id="authView" class="auth-view">
@@ -58,24 +63,24 @@
     <header class="site-header">
       <a class="site-brand" href="/" aria-label="Mochi Garden home"><span class="flower-logo">✿</span><span>MOCHI <b>GARDEN</b></span></a>
       <nav class="main-nav" aria-label="Khu vườn">
-        <button class="nav-button is-active" data-view="overview"><span>🏡</span> Khu vườn</button>
-        <button class="nav-button" data-view="shop"><span>🎁</span> Cửa hàng <i class="nav-dot"></i></button>
-        <button class="nav-button" data-view="collection"><span>🧺</span> Bộ sưu tập</button>
-        <button class="nav-button" data-view="trades"><span>💌</span> Trao đổi</button>
-        <button class="nav-button" data-view="guide"><span>📖</span> Cẩm nang</button>
+        <button class="nav-button is-active" data-view="overview"><span aria-hidden="true">🏡</span> Khu vườn</button>
+        <button class="nav-button" data-view="shop"><span aria-hidden="true">🎁</span> Cửa hàng <i class="nav-dot"></i></button>
+        <button class="nav-button" data-view="collection"><span aria-hidden="true">🧺</span> Bộ sưu tập</button>
+        <button class="nav-button" data-view="trades"><span aria-hidden="true">💌</span> Trao đổi</button>
+        <button class="nav-button" data-view="guide"><span aria-hidden="true">📖</span> Cẩm nang</button>
       </nav>
       <div class="header-account">
         <span class="coin-pill"><span>✿</span><b id="headerBalance">0.00000000</b><small>VCO</small></span>
         <button id="themeButton" class="theme-button" type="button" aria-label="Đổi giao diện">☼</button>
         <a id="adminPortalLink" class="admin-portal-link" href="/admin/login" hidden>⚙ QUẢN TRỊ</a>
-        <button id="profileButton" class="profile-button" type="button"><i id="userInitial">M</i><span id="userName">Bạn</span><b>⌄</b></button>
+        <button id="profileButton" class="profile-button" type="button" title="Đăng xuất" aria-label="Đăng xuất khỏi khu vườn"><i id="userInitial">M</i><span id="userName">Bạn</span><b>⌄</b></button>
       </div>
     </header>
 
     <main class="garden-main">
       <section class="view-panel is-visible" data-panel="overview">
         <div class="welcome-row">
-          <div><p class="eyebrow">THỨ HAI VUI VẺ <span id="todayStamp"></span></p><h1>Chào <span id="welcomeName">bạn</span> <i>🌷</i></h1><p class="welcome-sub">Hôm nay khu vườn có thêm vài điều bất ngờ.</p></div>
+          <div><p class="eyebrow"><span id="weekdayStamp">MỘT NGÀY</span> VUI VẺ · <span id="todayStamp"></span></p><h1>Chào <span id="welcomeName">bạn</span> <i>🌷</i></h1><p class="welcome-sub">Hôm nay khu vườn có thêm vài điều bất ngờ.</p></div>
           <div class="weather-sticker"><span>🌤️</span><b>VƯỜN ĐANG NỞ HOA</b><small>một ngày dễ thương</small></div>
         </div>
         <div class="home-grid">
@@ -91,6 +96,7 @@
             <div class="wallet-address-row"><code id="walletAddress">—</code><button id="copyAddressButton" type="button">SAO CHÉP</button></div>
             <div class="wallet-qr-row"><div id="activeQr" class="qr-box"></div><p><b>Địa chỉ nhận coin</b><small>Gửi cho bạn bè để nhận VCO.</small></p><span class="wallet-flower">♡</span></div>
             <div class="stake-control-row"><span>Khóa VCO để dành</span><button id="openStakeDialog" type="button">QUẢN LÝ STAKE ↗</button></div>
+            <div class="stake-control-row send-control-row"><span>Tặng VCO cho bạn bè</span><button id="openSendDialog" type="button">GỬI VCO ↗</button></div>
           </article>
           <article class="panel coin-note-card"><span class="coin-note-sticker">COIN NOTES</span><div class="coin-note-icon">🪙</div><h2>Nhỏ như<br>một hạt đường.</h2><p>VCO lấy cảm hứng từ Bitcoin: tối đa 21 triệu coin, chia đến 8 chữ số thập phân.</p><div class="coin-note-bottom"><span>01 VCO</span><b>=</b><span>100M SATOSHI</span></div><a href="#" data-view="guide">TÌM HIỂU CÁCH CHƠI ↗</a></article>
           <article class="panel collection-preview-card"><div class="panel-heading"><div><span class="tiny-label">NHỮNG GƯƠNG MẶT QUEN</span><h2>Bạn đã gặp</h2></div><button class="text-button" data-view="collection" type="button">XEM TẤT CẢ ↗</button></div><div id="collectionPreview" class="mini-collection"></div><div class="collection-foot"><span id="collectionCount">0 người bạn</span><span>mỗi bạn là duy nhất ♡</span></div></article>
@@ -153,14 +159,15 @@
   </div>
 
   <dialog id="walletDialog" class="garden-dialog">
-    <form id="newWalletForm"><button id="closeWalletDialog" class="dialog-close" type="button">×</button><span class="tiny-label">THÊM MỘT CHIẾC TÚI</span><h2>Đặt tên cho ví mới.</h2><label for="newWalletLabel">TÊN VÍ</label><input id="newWalletLabel" minlength="2" maxlength="32" required placeholder="Ví tiết kiệm"><p>Ví mới bắt đầu với 0 VCO và không có hộp.</p><button class="button button-plum wide" type="submit">TẠO VÍ ♡</button></form>
+    <form id="newWalletForm"><button id="closeWalletDialog" class="dialog-close" type="button" aria-label="Đóng">×</button><span class="tiny-label">THÊM MỘT CHIẾC TÚI</span><h2>Đặt tên cho ví mới.</h2><label for="newWalletLabel">TÊN VÍ</label><input id="newWalletLabel" minlength="2" maxlength="32" required placeholder="Ví tiết kiệm"><p>Ví mới bắt đầu với 0 VCO và không có hộp.</p><button class="button button-plum wide" type="submit">TẠO VÍ ♡</button></form>
   </dialog>
-  <dialog id="stakeDialog" class="garden-dialog"><form id="stakeForm"><button id="closeStakeDialog" class="dialog-close" type="button">×</button><span class="tiny-label">VÍ CỦA BẠN · VCO</span><h2>Khóa coin để dành.</h2><p>Số đang stake: <b id="stakeDialogBalance">0.00000000 VCO</b>. Coin bị khóa sẽ không dùng để gửi hoặc mua hộp cho đến khi mở khóa.</p><label for="stakeAmount">SỐ VCO</label><input id="stakeAmount" type="number" min="0.00000001" step="0.00000001" placeholder="0.00000000" required><div class="stake-dialog-actions"><button id="stakeVcoButton" class="button button-plum" type="button">STAKE VCO</button><button id="unstakeVcoButton" class="button button-soft" type="button">MỞ KHÓA</button></div></form></dialog>
-  <dialog id="revealDialog" class="reveal-dialog"><button id="closeReveal" class="dialog-close" type="button">×</button><div class="reveal-confetti">✦ ✿ ✧ ✦ ✿</div><p class="eyebrow">MỘT NGƯỜI BẠN MỚI ĐÃ XUẤT HIỆN</p><img id="revealedImage" class="revealed-image" alt="Minh họa người bạn mới"><span id="revealedRarity" class="rarity-pill rarity-common">MẦM NON</span><h2 id="revealedName">Bạn nhỏ</h2><p id="revealedDescription">Chào bạn đến với khu vườn.</p><small id="revealedSerial" class="revealed-serial"></small><button class="button button-plum" id="revealToCollection" type="button">XEM BỘ SƯU TẬP ♡</button></dialog>
-  <dialog id="listItemDialog" class="garden-dialog"><form id="listItemForm"><button class="dialog-close" type="button" data-close-dialog="listItemDialog">×</button><span class="tiny-label">ĐĂNG MỘT TIN MỚI</span><h2>Đổi bạn nhỏ này?</h2><input id="listingInstanceId" type="hidden"><label for="desiredRarity">BẠN MUỐN NHẬN ĐỘ HIẾM NÀO?</label><select id="desiredRarity"></select><p>Chọn “Bất kỳ” nếu bạn thoải mái với mọi cuộc gặp.</p><button class="button button-berry wide" type="submit">ĐĂNG TRAO ĐỔI 💌</button></form></dialog>
-  <dialog id="acceptTradeDialog" class="garden-dialog offer-dialog"><form id="acceptTradeForm"><button class="dialog-close" type="button" data-close-dialog="acceptTradeDialog">×</button><span class="tiny-label">CHỌN MÓN BẠN MUỐN ĐỔI</span><h2>Trao một, nhận một.</h2><input id="acceptListingId" type="hidden"><input id="offerInstanceId" type="hidden"><div id="offerCollectionGrid" class="offer-collection-grid"></div><p id="wantedRarityNote">Mỗi món được đổi trực tiếp giữa hai bộ sưu tập.</p><button id="confirmTradeButton" class="button button-berry wide" type="submit" disabled>ĐỒNG Ý TRAO ĐỔI 💌</button></form></dialog>
+  <dialog id="sendDialog" class="garden-dialog"><form id="sendForm"><button class="dialog-close" type="button" data-close-dialog="sendDialog" aria-label="Đóng">×</button><span class="tiny-label">VÍ CỦA BẠN · VCO</span><h2>Gửi VCO cho bạn.</h2><p>Số dư khả dụng: <b id="sendDialogBalance">0 VCO</b>. Coin đang stake không thể gửi.</p><label for="sendReceiver">ĐỊA CHỈ VÍ NHẬN</label><input id="sendReceiver" required minlength="5" maxlength="40" autocomplete="off" spellcheck="false" placeholder="VC-…"><label for="sendAmount">SỐ VCO</label><input id="sendAmount" type="number" min="0.00000001" step="0.00000001" placeholder="0.00000000" required><button id="sendCoinButton" class="button button-plum wide" type="submit">GỬI VCO 🪙</button></form></dialog>
+  <dialog id="stakeDialog" class="garden-dialog"><form id="stakeForm"><button id="closeStakeDialog" class="dialog-close" type="button" aria-label="Đóng">×</button><span class="tiny-label">VÍ CỦA BẠN · VCO</span><h2>Khóa coin để dành.</h2><p>Số đang stake: <b id="stakeDialogBalance">0.00000000 VCO</b>. Coin bị khóa sẽ không dùng để gửi hoặc mua hộp cho đến khi mở khóa.</p><label for="stakeAmount">SỐ VCO</label><input id="stakeAmount" type="number" min="0.00000001" step="0.00000001" placeholder="0.00000000" required><div class="stake-dialog-actions"><button id="stakeVcoButton" class="button button-plum" type="button">STAKE VCO</button><button id="unstakeVcoButton" class="button button-soft" type="button">MỞ KHÓA</button></div></form></dialog>
+  <dialog id="revealDialog" class="reveal-dialog"><button id="closeReveal" class="dialog-close" type="button" aria-label="Đóng">×</button><div class="reveal-confetti">✦ ✿ ✧ ✦ ✿</div><p class="eyebrow">MỘT NGƯỜI BẠN MỚI ĐÃ XUẤT HIỆN</p><img id="revealedImage" class="revealed-image" alt="Minh họa người bạn mới"><span id="revealedRarity" class="rarity-pill rarity-common">MẦM NON</span><h2 id="revealedName">Bạn nhỏ</h2><p id="revealedDescription">Chào bạn đến với khu vườn.</p><small id="revealedSerial" class="revealed-serial"></small><button class="button button-plum" id="revealToCollection" type="button">XEM BỘ SƯU TẬP ♡</button></dialog>
+  <dialog id="listItemDialog" class="garden-dialog"><form id="listItemForm"><button class="dialog-close" type="button" data-close-dialog="listItemDialog" aria-label="Đóng">×</button><span class="tiny-label">ĐĂNG MỘT TIN MỚI</span><h2>Đổi bạn nhỏ này?</h2><input id="listingInstanceId" type="hidden"><label for="desiredRarity">BẠN MUỐN NHẬN ĐỘ HIẾM NÀO?</label><select id="desiredRarity"></select><p>Chọn “Bất kỳ” nếu bạn thoải mái với mọi cuộc gặp.</p><button class="button button-berry wide" type="submit">ĐĂNG TRAO ĐỔI 💌</button></form></dialog>
+  <dialog id="acceptTradeDialog" class="garden-dialog offer-dialog"><form id="acceptTradeForm"><button class="dialog-close" type="button" data-close-dialog="acceptTradeDialog" aria-label="Đóng">×</button><span class="tiny-label">CHỌN MÓN BẠN MUỐN ĐỔI</span><h2>Trao một, nhận một.</h2><input id="acceptListingId" type="hidden"><input id="offerInstanceId" type="hidden"><div id="offerCollectionGrid" class="offer-collection-grid"></div><p id="wantedRarityNote">Mỗi món được đổi trực tiếp giữa hai bộ sưu tập.</p><button id="confirmTradeButton" class="button button-berry wide" type="submit" disabled>ĐỒNG Ý TRAO ĐỔI 💌</button></form></dialog>
   <div id="toast" class="garden-toast" role="status" aria-live="polite"></div>
   <script src="{{ url_for('static', filename='vendor/qrcode.min.js') }}"></script>
-  <script src="{{ url_for('static', filename='app.js', v='price-economy-v2') }}" defer></script>
+  <script src="{{ url_for('static', filename='app.js', v='fix-v1') }}" defer></script>
 </body>
 </html>

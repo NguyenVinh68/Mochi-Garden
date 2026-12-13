@@ -23,7 +23,7 @@
   let collection = [];
   let listings = [];
   let myListings = [];
-  let rarityChances = { common: 55, uncommon: 25, rare: 12, epic: 6, legendary: 2 };
+  let rarityChances = { common: 70, uncommon: 20, rare: 7, epic: 2, legendary: 1 };
   let shopPage = 0;
   let collectionRarity = '';
   let offeredInstanceId = '';
@@ -131,6 +131,7 @@
     const adminPortalLink = $('#adminPortalLink');
     if (adminPortalLink) adminPortalLink.hidden = user.role !== 'admin';
     $('#welcomeName').textContent = user.username;
+    if ($('#weekdayStamp')) $('#weekdayStamp').textContent = new Date().toLocaleDateString('vi-VN', { weekday: 'long' }).toUpperCase();
     $('#todayStamp').textContent = new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase();
     setView(currentView);
   }
@@ -151,6 +152,7 @@
     $('#shopBoxCount').textContent = data.blindboxes;
     $('#walletStaked').textContent = coin(active.staked);
     $('#stakeDialogBalance').textContent = `${coin(active.staked)} VCO`;
+    if ($('#sendDialogBalance')) $('#sendDialogBalance').textContent = `${coin(active.balance)} VCO`;
     $('#collectionCount').textContent = `${data.collection_count} người bạn`;
     $('#collectionBigCount').innerHTML = `${String(data.collection_count).padStart(2, '0')} <span>BẠN</span>`;
   }
@@ -284,7 +286,9 @@
     else if (!open && dialog.open) dialog.close();
   }
 
+  let openingBox = false;
   async function openBox() {
+    if (openingBox) return;
     if (!dashboard?.blindboxes) {
       showToast('Bạn chưa có hộp nào. Ghé cửa hàng để mua nhé!', true);
       setView('shop');
@@ -292,6 +296,7 @@
     }
     const button = $('#openBoxButton');
     if (button) button.disabled = true;
+    openingBox = true;
     try {
       const result = await api('/api/boxes/open', { method: 'POST', body: {} });
       await refreshDashboard();
@@ -306,16 +311,20 @@
       $('#revealedSerial').textContent = `MÃ SƯU TẦM · ${result.product.instance_id}`;
       setDialogOpen($('#revealDialog'));
     } catch (error) { showToast(error.message, true); }
-    finally { if (button) button.disabled = false; }
+    finally { openingBox = false; if (button) button.disabled = false; }
   }
 
   async function buyBox() {
+    const button = $('#buyBoxButton');
+    if (button?.disabled) return;
+    if (button) button.disabled = true;
     try {
       const result = await api('/api/boxes/buy', { method: 'POST', body: {} });
       await refreshDashboard();
       $('#shopBoxCount').textContent = result.box_count;
       showToast(`Đã thêm một blindbox · ${coin(result.price)} VCO.`);
     } catch (error) { showToast(error.message, true); }
+    finally { if (button) button.disabled = false; }
   }
 
   async function submitAuth(event, mode) {
@@ -350,12 +359,16 @@
   async function sendCoin(event) {
     event.preventDefault();
     const form = event.currentTarget;
+    const button = $('#sendCoinButton');
+    if (button) button.disabled = true;
     try {
-      const result = await api('/api/transactions', { method: 'POST', body: { receiver: $('#sendReceiver').value, amount: $('#sendAmount').value } });
+      const result = await api('/api/transactions', { method: 'POST', body: { receiver: $('#sendReceiver').value.trim(), amount: $('#sendAmount').value } });
       form.reset?.();
+      setDialogOpen($('#sendDialog'), false);
       await refreshDashboard();
       showToast(`Đã gửi ${coin(result.amount)} VCO.`);
     } catch (error) { showToast(error.message, true); }
+    finally { if (button) button.disabled = false; }
   }
 
   async function changeStake(route, verb) {
@@ -393,7 +406,7 @@
   function openAcceptTrade(listingId) {
     const listing = listings.find((item) => item.listing_id === listingId);
     if (!listing) return;
-    const eligible = collection.filter((item) => !item.is_listed && (!listing.desired_rarity || item.rarity === listing.desired_rarity));
+    const eligible = collection.filter((item) => !item.is_listed && !item.legacy && (!listing.desired_rarity || item.rarity === listing.desired_rarity));
     if (!eligible.length) {
       showToast(listing.desired_rarity ? `Bạn cần một món độ hiếm ${rarityNames[listing.desired_rarity]} để đổi.` : 'Bạn cần có ít nhất một món chưa đăng trao đổi.', true);
       return;
@@ -469,6 +482,8 @@
     $('#newWalletForm')?.addEventListener('submit', createWallet);
     $('#openStakeDialog')?.addEventListener('click', () => setDialogOpen($('#stakeDialog')));
     $('#closeStakeDialog')?.addEventListener('click', () => setDialogOpen($('#stakeDialog'), false));
+    $('#openSendDialog')?.addEventListener('click', () => setDialogOpen($('#sendDialog')));
+    $('#sendForm')?.addEventListener('submit', sendCoin);
     $('#stakeVcoButton')?.addEventListener('click', () => changeStake('/api/stake', 'Stake'));
     $('#unstakeVcoButton')?.addEventListener('click', () => changeStake('/api/unstake', 'Mở khóa'));
     $('#quickOpenBox')?.addEventListener('click', openBox);
@@ -477,8 +492,9 @@
     $('#refreshTrades')?.addEventListener('click', loadTrades);
     $('#shopSearch')?.addEventListener('input', () => renderShopProducts(true));
     $('#shopRarityFilter')?.addEventListener('change', () => renderShopProducts(true));
-    $('#shopPrevPage')?.addEventListener('click', () => { shopPage = Math.max(0, shopPage - 1); renderShopProducts(); });
-    $('#shopNextPage')?.addEventListener('click', () => { shopPage += 1; renderShopProducts(); });
+    const scrollToCatalog = () => $('.catalog-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('#shopPrevPage')?.addEventListener('click', () => { shopPage = Math.max(0, shopPage - 1); renderShopProducts(); scrollToCatalog(); });
+    $('#shopNextPage')?.addEventListener('click', () => { shopPage += 1; renderShopProducts(); scrollToCatalog(); });
     $('#listItemForm')?.addEventListener('submit', createListing);
     $('#acceptTradeForm')?.addEventListener('submit', acceptTrade);
     $('#closeReveal')?.addEventListener('click', () => setDialogOpen($('#revealDialog'), false));
