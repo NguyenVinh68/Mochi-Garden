@@ -626,9 +626,9 @@ def legacy_collection_rows(address: str | None) -> list[dict[str, Any]]:
         {
             "instance_id": f"legacy-{index}",
             "name": name,
-            "series": "Bộ sưu tập phiên bản trước",
+            "series": "Bộ sưu tập kỷ niệm",
             "rarity": "common",
-            "description": "Vật phẩm được giữ lại từ phiên bản cũ của sổ cái.",
+            "description": "Sổ cái ghi nhận vật phẩm này thuộc về ví của bạn.",
             "icon": "🎀",
             "accent": "♡",
             "image_path": "/static/products/garden-001.svg",
