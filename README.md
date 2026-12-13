@@ -46,7 +46,6 @@ Trò chơi blindbox mô phỏng với 200 figure, ví VCO và sổ chuỗi khố
 - [Triển khai lên Vercel](#-triển-khai-lên-vercel)
 - [Bảo mật](#-bảo-mật)
 - [Giới hạn hiện tại](#-giới-hạn-hiện-tại)
-- [Nhật ký thay đổi](#-nhật-ký-thay-đổi)
 - [Tác giả](#-tác-giả)
 
 ## 🌱 Giới thiệu
@@ -89,6 +88,8 @@ Dự án phù hợp để tìm hiểu các phần sau:
 | ⚙️ **Quản trị** | Quản lý danh mục, độ hiếm, trọng số rơi, ẩn/hiện sản phẩm. Xem tài khoản, đọc và kiểm tra sổ cái. |
 
 ## 🎮 Cách chơi
+
+Hành trình gồm năm chương, từ lúc bước vào khu vườn và mở hộp đến khi gặp nhân vật, sưu tầm và trao đổi cùng bạn bè. Thanh **Hành trình của bạn** trên trang chủ cho biết bạn đang ở chương nào.
 
 1. **Tạo tài khoản**: ví đầu tiên có sẵn **5 VCO**.
 2. Vào **Cửa hàng** và bấm **Mua một hộp** (1 VCO).
@@ -166,7 +167,7 @@ Mochi-Garden/
 ├── static/
 │   ├── app.js · admin.js · explorer.js
 │   ├── styles.css · garden-extra.css · refresh.css   # Giao diện gốc
-│   ├── polish.css          # Lớp giao diện mới cho người chơi và explorer
+│   ├── polish.css          # Giao diện người chơi và explorer
 │   ├── story.css · story.js # Lớp kể chuyện: chương, hành trình, cảnh mở hộp, cánh hoa
 │   ├── admin.css · admin-refresh.css · admin-polish.css
 │   ├── favicon.svg
@@ -321,53 +322,6 @@ Thiết lập: tạo cụm TiDB Cloud Starter, bấm **Connect → Generate Pass
   - khôi phục mật khẩu hoặc xác minh email;
   - tải ảnh sản phẩm mới từ trình duyệt.
 - Chạy cục bộ phù hợp cho một máy; cần tự sao lưu dữ liệu.
-
-## 📝 Nhật ký thay đổi
-
-### Tháng 12/2026: Dữ liệu bền vững với TiDB
-
-- Sửa lỗi tải lại trang (F5) trên bản Vercel làm mất dữ liệu. Nguyên nhân: SQLite nằm trong `/tmp`, nơi mỗi bản app có ổ đĩa riêng và bị xóa khi khởi động lại.
-- Thêm `db.py`: một lớp kết nối dùng cho cả SQLite lẫn TiDB, tự dịch các câu SQL riêng của SQLite (`INSERT OR IGNORE`, `ON CONFLICT`, cột `key`).
-- Sổ cái được đọc lại từ database ở mỗi request và được khóa bằng `GET_LOCK` giữa các bản app.
-- Function chạy ở Singapore (`sin1`): thời gian tải dashboard giảm từ khoảng 7 giây xuống khoảng 0,6 giây.
-
-### Tháng 12/2026: Kể chuyện bằng chuyển động
-
-- Trò chơi được kể thành **5 chương**: Khu vườn của bạn → Chiếc hộp bí mật → Cuộc gặp gỡ → Những người bạn → Trao gửi. Mỗi trang mở đầu bằng một lời dẫn chuyện.
-- Thanh **Hành trình của bạn** ở trang chủ cho biết bạn đang ở chương nào. Số liệu được máy chủ đếm từ sổ cái trên mọi ví (trường `journey` trong `/api/dashboard`).
-- Mở hộp thành **ba cảnh**:
-  1. hộp rung;
-  2. nắp bật ra, tia sáng theo màu độ hiếm;
-  3. bạn mới xuất hiện cùng mưa cánh hoa (hiếm càng nhiều cánh).
-
-  Chạm vào cảnh để bỏ qua.
-- Thẻ hiện dần khi cuộn, linh vật và hình minh họa nghiêng theo chuột, số dư "nảy" khi thay đổi, cánh hoa trôi ở trang đăng nhập.
-- Không dùng thư viện ngoài (giữ CSP chặt). Tất cả hiệu ứng tắt khi máy bật "giảm chuyển động".
-- `story.js` chỉ lắng nghe sự kiện `mochi:view`, `mochi:dashboard`, `mochi:reveal` do `app.js` phát ra. Bỏ file này đi, trò chơi vẫn chạy.
-
-### Tháng 12/2026: Giao diện mới và sửa lỗi
-
-**Giao diện**
-- Font mới Fraunces + Be Vietnam Pro, kèm chữ nhỏ dễ đọc hơn.
-- Thẻ sản phẩm, bộ sưu tập và trao đổi mang màu theo độ hiếm, có hiệu ứng ánh kim cho món hiếm.
-- Hiệu ứng mở hộp mới, header kính mờ.
-- Chế độ tối đầy đủ hơn, chữ đạt độ tương phản 4.5:1.
-- Thêm favicon. Nút biểu tượng có nhãn cho trình đọc màn hình.
-- Thêm hộp thoại **Gửi VCO** trong thẻ ví.
-
-**Sửa lỗi**
-- Trước đây có thể dùng một món đang đăng trao đổi để nhận tin của người khác. Món đó đổi chủ nhưng tin cũ vẫn mở. Giờ máy chủ từ chối trường hợp này.
-- Admin:
-  - ô "Hiển thị trong cửa hàng" hoạt động lại khi sửa và khi thêm sản phẩm;
-  - nút "Ẩn sản phẩm" không còn lọt vào hộp thoại thêm mới;
-  - có giới hạn độ dài tên bộ sưu tập và mô tả.
-- Bấm nhanh nhiều lần không còn mua hay mở nhiều hộp.
-- Hai người đăng cùng một món cùng lúc không còn gây lỗi 500.
-- Cửa sổ chúc mừng luôn ở giữa màn hình, kể cả khi trang đã cuộn.
-- Ảnh trong thẻ bộ sưu tập không còn che chữ.
-- `/explorer` chuyển về trang chủ khi chưa đăng nhập.
-- Lời chào hiện đúng thứ trong tuần.
-- Tỉ lệ hiển thị trước khi tải xong đã đúng 70/20/7/2/1.
 
 ## 👤 Tác giả
 
