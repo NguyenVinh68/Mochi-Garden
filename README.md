@@ -1,4 +1,4 @@
-# 🎁 Mochi Garden – Mở hộp và sưu tầm nhân vật
+# Mochi Garden – Mở hộp và sưu tầm nhân vật
 
 <p align="center">
   <strong>Mở một chiếc hộp · Gặp một người bạn · Trao đổi cùng nhau</strong><br>
@@ -6,16 +6,16 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/Flask-3.1-222222?logo=flask&logoColor=white" alt="Flask 3.1">
-  <img src="https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white" alt="Database SQLite">
-  <img src="https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?logo=javascript&logoColor=222" alt="JavaScript Vanilla">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/Flask-3.1-222222" alt="Flask 3.1">
+  <img src="https://img.shields.io/badge/Database-SQLite-003B57" alt="Database SQLite">
+  <img src="https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E" alt="JavaScript Vanilla">
   <img src="https://img.shields.io/badge/Figures-200-E17B9D" alt="Figures 200">
 </p>
 
-<p align="center"><a href="https://mochi-garden-vinh.vercel.app"><strong>Xem bản demo ↗</strong></a></p>
+<p align="center"><a href="https://mochi-garden-vinh.vercel.app"><strong>Xem bản demo</strong></a></p>
 
-## 📖 Giới thiệu
+## Giới thiệu
 
 Mochi Garden bắt đầu với một chiếc ví có **5 VCO**. Mỗi hộp giá **1 VCO** và chứa một mẫu nhân vật ngẫu nhiên. Bạn có thể giữ mẫu vừa mở trong bộ sưu tập hoặc đăng tin đổi ngang với người chơi khác.
 
@@ -27,24 +27,24 @@ Trang **Khám phá** cho phép xem lại các giao dịch VCO theo từng khối
 
 > VCO là đơn vị mô phỏng chỉ dùng bên trong trò chơi. VCO không có giá trị thanh toán và không thể rút ra ngoài.
 
-## 🧭 Mục lục
+## Mục lục
 
-- [Tính năng](#-tính-năng)
-- [Luồng mở hộp và trao đổi](#-luồng-mở-hộp-và-trao-đổi)
-- [Giao diện](#-giao-diện)
-- [Độ hiếm và tỉ lệ mở hộp](#-độ-hiếm-và-tỉ-lệ-mở-hộp)
-- [Ví VCO và sổ giao dịch](#-ví-vco-và-sổ-giao-dịch)
-- [Công nghệ](#-công-nghệ)
-- [Cấu trúc thư mục](#-cấu-trúc-thư-mục)
-- [Cài đặt và chạy](#-cài-đặt-và-chạy)
-- [Khu quản trị](#-khu-quản-trị)
-- [Cấu hình và an toàn](#-cấu-hình-và-an-toàn)
-- [API](#-api)
-- [Triển khai lên Vercel](#-triển-khai-lên-vercel)
-- [Giới hạn hiện tại](#-giới-hạn-hiện-tại)
-- [Tác giả](#-tác-giả)
+- [Tính năng](#tính-năng)
+- [Luồng mở hộp và trao đổi](#luồng-mở-hộp-và-trao-đổi)
+- [Giao diện](#giao-diện)
+- [Độ hiếm và tỉ lệ mở hộp](#độ-hiếm-và-tỉ-lệ-mở-hộp)
+- [Ví VCO và sổ giao dịch](#ví-vco-và-sổ-giao-dịch)
+- [Công nghệ](#công-nghệ)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Cài đặt và chạy](#cài-đặt-và-chạy)
+- [Khu quản trị](#khu-quản-trị)
+- [Cấu hình và an toàn](#cấu-hình-và-an-toàn)
+- [API](#api)
+- [Triển khai lên Vercel](#triển-khai-lên-vercel)
+- [Giới hạn hiện tại](#giới-hạn-hiện-tại)
+- [Tác giả](#tác-giả)
 
-## ✨ Tính năng
+## Tính năng
 
 | Khu vực | Chức năng |
 | --- | --- |
@@ -58,7 +58,7 @@ Trang **Khám phá** cho phép xem lại các giao dịch VCO theo từng khối
 | Giao diện | Theo dõi hành trình năm chương, chuyển sáng và tối, hỗ trợ giảm chuyển động |
 | Quản trị | Chỉnh danh mục, độ hiếm và trọng số, xem tài khoản và kiểm tra sổ giao dịch |
 
-### 🔄 Luồng mở hộp và trao đổi
+### Luồng mở hộp và trao đổi
 
 1. Đăng ký tài khoản và chọn ví ở mục **Ví nhỏ xinh**. Mỗi ví giữ riêng số dư, hộp và vật phẩm.
 2. Vào **Cửa hàng** rồi chọn **Mua một hộp**. Sau lần mua đầu tiên, ví mới còn 4 VCO và có một hộp chưa mở.
@@ -66,7 +66,7 @@ Trang **Khám phá** cho phép xem lại các giao dịch VCO theo từng khối
 4. Muốn đổi mẫu, chọn **Đăng trao đổi** trên vật phẩm rồi đặt độ hiếm mong muốn.
 5. Người chơi khác chọn một vật phẩm phù hợp để hoàn tất giao dịch 1:1. Hai bên trao đổi trực tiếp, không mất VCO.
 
-## 🖼 Giao diện
+## Giao diện
 
 | Đăng nhập | Khu vườn |
 | :---: | :---: |
@@ -76,21 +76,21 @@ Trang **Khám phá** cho phép xem lại các giao dịch VCO theo từng khối
 | **Quản trị sản phẩm** | |
 | <img src="docs/screenshots/admin.jpg" alt="Khu quản trị danh mục sản phẩm" width="400"> | |
 
-## 🌼 Độ hiếm và tỉ lệ mở hộp
+## Độ hiếm và tỉ lệ mở hộp
 
 Bộ mặc định có 20 nhân vật, mỗi nhân vật có 10 trang phục, mỗi mẫu có một hình SVG riêng.
 
 | Độ hiếm | Mã | Số mẫu | Tỉ lệ ban đầu |
 | --- | --- | ---: | ---: |
-| 🌱 Mầm non | `common` | 140 | 70% |
-| 🍃 Lá non | `uncommon` | 40 | 20% |
-| 🌷 Nụ hoa | `rare` | 14 | 7% |
-| 🌸 Hoa nở | `epic` | 4 | 2% |
-| ⭐ Tinh tú | `legendary` | 2 | 1% |
+| Mầm non | `common` | 140 | 70% |
+| Lá non | `uncommon` | 40 | 20% |
+| Nụ hoa | `rare` | 14 | 7% |
+| Hoa nở | `epic` | 4 | 2% |
+| Tinh tú | `legendary` | 2 | 1% |
 
 Tỉ lệ được tính lại từ **trọng số của các mẫu đang hiển thị**. Khi admin đổi độ hiếm, trọng số hoặc ẩn một mẫu, tỉ lệ trên cửa hàng cập nhật theo. Món người chơi đã sở hữu không bị mất khi mẫu bị ẩn.
 
-## 🪙 Ví VCO và sổ giao dịch
+## Ví VCO và sổ giao dịch
 
 [blockchain.py](blockchain.py) quản lý VCO bằng số nguyên để biểu diễn chính xác đến tám chữ số thập phân.
 
@@ -106,7 +106,7 @@ Khi người chơi mua hộp, chuyển hoặc khóa VCO, máy chủ ghi giao d�
 
 Máy chủ tự xử lý các khối trong ứng dụng. Mô hình này chưa có cơ chế đồng thuận giữa nhiều máy.
 
-## 🧰 Công nghệ
+## Công nghệ
 
 - **Python 3.10+ và Flask 3.1** phục vụ trang người chơi, trang quản trị và API JSON.
 - **SQLite** lưu dữ liệu cục bộ. Khi có `DATABASE_URL` phù hợp, [db.py](db.py) kết nối MySQL hoặc TiDB qua PyMySQL.
@@ -114,7 +114,7 @@ Máy chủ tự xử lý các khối trong ứng dụng. Mô hình này chưa c�
 - **SVG** cung cấp 200 hình nhân vật trong [static/products](static/products).
 - **qrcode.js** tạo mã địa chỉ ví. Xem [giấy phép thư viện](static/vendor/qrcodejs-LICENSE.txt).
 
-## 🗂 Cấu trúc thư mục
+## Cấu trúc thư mục
 
 ~~~text
 Mochi-Garden/
@@ -149,7 +149,7 @@ Mochi-Garden/
 └── instance/               # SQLite cục bộ (tự tạo, không đưa lên Git)
 ~~~
 
-## 🚀 Cài đặt và chạy
+## Cài đặt và chạy
 
 ### Yêu cầu
 
@@ -186,7 +186,7 @@ Truy cập [http://127.0.0.1:5000](http://127.0.0.1:5000), đăng ký với mậ
 
 Dữ liệu mặc định nằm trong `instance/ledger.sqlite3`. Sao lưu tệp này khi ứng dụng đã đóng nếu muốn giữ tài khoản, bộ sưu tập và sổ giao dịch.
 
-## 🔐 Khu quản trị
+## Khu quản trị
 
 Nếu chưa có quản trị viên, mở [thiết lập ban đầu](http://127.0.0.1:5000/admin/setup) trong môi trường riêng. Chọn tên đăng nhập từ 3 đến 24 ký tự và mật khẩu từ 10 đến 128 ký tự. Hoàn tất bước này trước khi cho người khác truy cập.
 
@@ -202,7 +202,7 @@ Thẻ đầu trang sản phẩm cho biết tổng số mẫu, số mẫu đang h
 
 Để tạo thêm quản trị viên, kích hoạt môi trường ảo rồi chạy `python app.py --create-admin` và nhập thông tin theo lời nhắc.
 
-## ⚙ Cấu hình và an toàn
+## Cấu hình và an toàn
 
 | Biến môi trường | Mục đích |
 | --- | --- |
@@ -216,7 +216,7 @@ Thẻ đầu trang sản phẩm cho biết tổng số mẫu, số mẫu đang h
 - Máy chủ kiểm tra số dư khả dụng sau khi trừ phần đã khóa. Mỗi vật phẩm chỉ có một tin trao đổi đang mở và người đăng không thể tự nhận tin của mình.
 - Giữ tệp SQLite, thư mục `instance/` và khóa bí mật ngoài Git.
 
-## 🔌 API
+## API
 
 Mọi API trả JSON. Các yêu cầu ghi (`POST`, `PUT`, `DELETE`) cần header `X-CSRF-Token`, lấy từ `GET /api/session` hoặc thẻ `<meta name="csrf-token">`.
 
@@ -257,7 +257,7 @@ Mọi API trả JSON. Các yêu cầu ghi (`POST`, `PUT`, `DELETE`) cần header
 
 </details>
 
-## ☁ Triển khai lên Vercel
+## Triển khai lên Vercel
 
 1. Chọn thư mục gốc để Vercel tải ứng dụng Flask từ [main.py](main.py). [vercel.json](vercel.json) đặt vùng chạy là `sin1`.
 2. Chuẩn bị cơ sở dữ liệu MySQL hoặc TiDB dùng chung. Đặt `DATABASE_URL`, `SECRET_KEY` và `VIETCOIN_COOKIE_SECURE=1` trên máy chủ. Thiết lập quản trị viên trước khi mở công khai.
@@ -265,17 +265,17 @@ Mọi API trả JSON. Các yêu cầu ghi (`POST`, `PUT`, `DELETE`) cần header
 
 Ổ đĩa tạm trên Vercel không phù hợp để lưu SQLite lâu dài. Các phiên bản ứng dụng cần cùng truy cập một cơ sở dữ liệu để thấy cùng số dư và bộ sưu tập.
 
-## 🧩 Giới hạn hiện tại
+## Giới hạn hiện tại
 
 - Sổ giao dịch nằm trong một dòng JSON của bảng `app_state`. Mỗi lần ghi phải cập nhật cả sổ. Phía MySQL cần hỗ trợ `GET_LOCK` để tuần tự hóa thao tác ghi giữa nhiều phiên bản ứng dụng.
 - Chưa có giới hạn số lần thử đăng nhập, xác minh email hay khôi phục mật khẩu.
 - Quản trị viên chưa thể tải ảnh sản phẩm mới từ trình duyệt.
 - Bản SQLite thích hợp cho một máy và cần được sao lưu thủ công.
 
-## 👤 Tác giả
+## Tác giả
 
 **Nguyễn Quang Vinh** · [GitHub](https://github.com/NguyenVinh68)
 
 ---
 
-<p align="center"><sub>Mochi Garden · Một chiếc hộp, một người bạn ✿</sub></p>
+<p align="center"><sub>Mochi Garden · Một chiếc hộp, một người bạn</sub></p>
